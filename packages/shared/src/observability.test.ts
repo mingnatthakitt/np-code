@@ -170,7 +170,7 @@ describe("observability", () => {
         const span = yield* Effect.makeSpan(name).pipe(
           Effect.provideService(Tracer.Tracer, tracer),
         );
-        if (name === "routine") span.attribute("t3.trace.routine", true);
+        if (name === "routine") span.attribute("np.trace.routine", true);
         else if (name !== "other") span.attribute("db.system.name", "sqlite");
         if (name === "logged") span.event("diagnostic", span.status.startTime);
         span.end(
@@ -305,7 +305,7 @@ describe("observability", () => {
           const fs = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
           const directory = yield* fs.makeTempDirectoryScoped({
-            prefix: "t3-trace-backpressure-",
+            prefix: "np-trace-backpressure-",
           });
           const tracePath = path.join(directory, "trace.ndjson");
           const started = yield* Deferred.make<void>();
@@ -354,7 +354,7 @@ describe("observability", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-trace-sink-" });
+        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-trace-sink-" });
         const tracePath = path.join(tempDir, "exit.trace.ndjson");
         const sink = yield* makeTraceSink({
           filePath: tracePath,
@@ -379,7 +379,7 @@ describe("observability", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-trace-sink-" });
+        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-trace-sink-" });
         const tracePath = path.join(tempDir, "shared.trace.ndjson");
         const maxBytes = 1_024;
 
@@ -410,7 +410,7 @@ describe("observability", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-trace-sink-" });
+        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-trace-sink-" });
         const tracePath = path.join(tempDir, "shared.trace.ndjson");
         const maxBytes = 1_024;
 
@@ -439,7 +439,7 @@ describe("observability", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-trace-sink-" });
+        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-trace-sink-" });
         const tracePath = path.join(tempDir, "shared.trace.ndjson");
         const sink = yield* makeTraceSink({
           filePath: tracePath,
@@ -504,7 +504,7 @@ describe("observability", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-trace-sink-" });
+        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-trace-sink-" });
         const tracePath = path.join(tempDir, "shared.trace.ndjson");
 
         const sink = yield* makeTraceSink({
@@ -540,7 +540,7 @@ describe("observability", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-local-tracer-" });
+        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-local-tracer-" });
         const tracePath = path.join(tempDir, "shared.trace.ndjson");
 
         yield* Effect.scoped(
@@ -596,7 +596,7 @@ describe("observability", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-local-tracer-" });
+        const tempDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-local-tracer-" });
         const tracePath = path.join(tempDir, "shared.trace.ndjson");
 
         yield* Effect.scoped(
@@ -672,13 +672,13 @@ describe("OtlpHeadersFromString", () => {
   it.each([
     {
       name: "decodes percent-encoded values",
-      input: "authorization=Basic%20abc%3D%3D,x-tenant=t3",
-      expected: { authorization: "Basic abc==", "x-tenant": "t3" },
+      input: "authorization=Basic%20abc%3D%3D,x-tenant=np-code",
+      expected: { authorization: "Basic abc==", "x-tenant": "np-code" },
     },
     {
       name: "ignores whitespace around separators",
-      input: "authorization=Basic%20abc%3D%3D, x-tenant = t3 ,",
-      expected: { authorization: "Basic abc==", "x-tenant": "t3" },
+      input: "authorization=Basic%20abc%3D%3D, x-tenant = np-code ,",
+      expected: { authorization: "Basic abc==", "x-tenant": "np-code" },
     },
     {
       name: "keeps literal equals signs inside a value",

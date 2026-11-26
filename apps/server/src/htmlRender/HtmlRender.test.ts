@@ -1,10 +1,10 @@
 // @effect-diagnostics nodeBuiltinImport:off - plain local servers stand in for LAN services.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@np-code/contracts";
+import * as McpProviderSessions from "@np-code/provider-core/server/McpProviderSessions";
+import * as HostProcess from "@np-code/shared/HostProcess";
+import { symlinksSupported } from "@np-code/shared/testing/symlinks";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -25,7 +25,7 @@ import { HtmlRenderBrowserError } from "./headlessChrome.ts";
 import * as PreviewBrowser from "../preview/PreviewBrowser.ts";
 import * as PreviewBrowserHost from "../preview/PreviewBrowserHost.ts";
 
-const TEST_BROWSER_ENV = "T3CODE_TEST_HEADLESS_SHELL";
+const TEST_BROWSER_ENV = "NPCODE_TEST_HEADLESS_SHELL";
 
 const layerHtmlRender = (
   executable?: string,
@@ -47,7 +47,7 @@ const layerHtmlRender = (
       ),
     ),
     Layer.provideMerge(McpProviderSessions.layer),
-    Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "t3-html-render-" })),
+    Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "np-html-render-" })),
     Layer.provideMerge(NodeServices.layer),
   );
 const layerTest = layerHtmlRender();
@@ -60,10 +60,10 @@ describe("HtmlRender", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const htmlRender = yield* HtmlRender.HtmlRender;
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-html-images-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-html-images-" });
       const png = path.join(directory, "shot.png");
       const svg = path.join(directory, "logo.svg");
-      const commented = `<!-- <img src="/t3-missing/shot.png"> -->`;
+      const commented = `<!-- <img src="/np-missing/shot.png"> -->`;
       yield* fileSystem.writeFile(png, PNG_BYTES);
       yield* fileSystem.writeFileString(svg, "<svg/>");
       const kept = [
@@ -92,8 +92,8 @@ describe("HtmlRender", () => {
       expect(prepared).toContain(`['${pngUri}', \`${svgUri}\`]`);
       expect(prepared).not.toContain(directory);
       for (const src of kept) expect(prepared).toContain(`<img src="${src}">`);
-      expect(prepared.indexOf("<head>")).toBeLessThan(prepared.indexOf('<style id="t3-theme">'));
-      expect(prepared.indexOf('<style id="t3-theme">')).toBeLessThan(prepared.indexOf("<title>"));
+      expect(prepared.indexOf("<head>")).toBeLessThan(prepared.indexOf('<style id="np-theme">'));
+      expect(prepared.indexOf('<style id="np-theme">')).toBeLessThan(prepared.indexOf("<title>"));
     }).pipe(Effect.provide(layerTest)),
   );
 
@@ -131,7 +131,7 @@ describe("HtmlRender", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const htmlRender = yield* HtmlRender.HtmlRender;
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-html-images-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-html-images-" });
       const svg = path.join(directory, "styled.svg");
       const source = [
         '<?xml version="1.0"?>',
@@ -152,7 +152,7 @@ describe("HtmlRender", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const htmlRender = yield* HtmlRender.HtmlRender;
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-html-images-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-html-images-" });
       const folder = path.join(directory, "folder.png");
       yield* fileSystem.makeDirectory(folder);
       const missing = path.join(directory, "missing.jpg");
@@ -196,6 +196,44 @@ describe("HtmlRender", () => {
     }).pipe(Effect.provide(layerTest)),
   );
 
+  it.effect("publishes an OpenUI program as a self-contained page that its call recovers", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const htmlRender = yield* HtmlRender.HtmlRender;
+      const sessions = yield* McpProviderSessions.McpProviderSessions;
+      const config = yield* ServerConfig.ServerConfig;
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-openui-" });
+      const png = path.join(directory, "shot.png");
+      yield* fileSystem.writeFile(png, PNG_BYTES);
+      const threadId = ThreadId.make("thread-openui");
+      const input = {
+        openui: `root = Card([ImageBlock("${png}", "Shot")])`,
+        title: "Shot",
+        height: 200,
+      };
+
+      const reference = yield* htmlRender.publish({ threadId, ...input });
+      const page = yield* fileSystem.readFileString(
+        resolveAttachmentPathById({
+          attachmentsDir: config.attachmentsDir,
+          attachmentId: reference.attachmentId,
+        })!,
+      );
+      expect(page).toContain(`ImageBlock("data:image/png;base64,${Base64.encode(PNG_BYTES)}"`);
+      expect(page).toContain("window.__OpenUI");
+      expect(page).toContain('<style id="np-theme">');
+      // A provider that loses the tool result finds the page again by the arguments it sent.
+      expect(yield* sessions.takeHtmlRender(threadId, input)).toEqual(reference);
+
+      const error = yield* htmlRender
+        .publish({ threadId, ...input, openui: "root = Card([missing])" })
+        .pipe(Effect.flip);
+      expect(error).toBeInstanceOf(HtmlRender.HtmlRenderOpenUiError);
+      expect(error.message).toContain("missing");
+    }).pipe(Effect.provide(layerTest)),
+  );
+
   it.effect("publishes the prepared page as an html thread attachment", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
@@ -232,7 +270,7 @@ describe("HtmlRender", () => {
       });
       expect(stored?.endsWith(".html")).toBe(true);
       const html = yield* fileSystem.readFileString(stored ?? "");
-      expect(html).toContain('<style id="t3-theme">');
+      expect(html).toContain('<style id="np-theme">');
       expect(html).toContain("<p>Quarterly revenue</p>");
       // Antigravity reports the call without its result, so the thread's
       // provider session keeps the page for one call with these arguments.
@@ -283,7 +321,7 @@ describe("HtmlRender", () => {
       const htmlRender = yield* HtmlRender.HtmlRender;
       const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
       const threadId = ThreadId.make("thread-html-path");
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-html-page-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-html-page-" });
       const file = path.join(directory, "report.html");
       yield* fileSystem.writeFileString(file, "<!doctype html><p>First draft</p>");
       const page = { path: file, title: "Report", height: 300 };
@@ -323,7 +361,7 @@ describe("HtmlRender", () => {
       const config = yield* ServerConfig.ServerConfig;
       const htmlRender = yield* HtmlRender.HtmlRender;
       const threadId = ThreadId.make("thread-html-path-guard");
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-html-page-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-html-page-" });
       const secret = path.join(directory, "id_rsa");
       yield* fileSystem.writeFileString(secret, "PRIVATE KEY");
       const page = path.join(directory, "page.html");
@@ -369,7 +407,7 @@ describe("HtmlRender", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const htmlRender = yield* HtmlRender.HtmlRender;
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-html-page-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-html-page-" });
       const secret = path.join(directory, "id_rsa");
       yield* fileSystem.writeFileString(secret, "PRIVATE KEY");
       const symlinked = path.join(directory, "symlinked.html");
@@ -427,7 +465,7 @@ describe("HtmlRender", () => {
         Effect.gen(function* () {
           const fileSystem = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
-          const file = yield* fileSystem.makeTempFileScoped({ prefix: "t3-browser-spawn-" });
+          const file = yield* fileSystem.makeTempFileScoped({ prefix: "np-browser-spawn-" });
           const outcome = yield* HtmlRender.HtmlRender.use((htmlRender) =>
             htmlRender.preview({ html: "<p>x</p>" }).pipe(Effect.flip),
           ).pipe(
@@ -450,13 +488,13 @@ describe("HtmlRender", () => {
   describe.skipIf(HostProcess.Platform.defaultValue() === "win32")(
     "when the browser cannot be signalled",
     () => {
-      // A browser T3 cannot signal, as under AppArmor in an LXC container, must still exit.
+      // A browser np-code cannot signal, as under AppArmor in an LXC container, must still exit.
       it.live("asks the browser to close when the preview finishes instead of signalling it", () =>
         Effect.gen(function* () {
           const fileSystem = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
           const directory = yield* fileSystem.makeTempDirectoryScoped({
-            prefix: "t3-fake-browser-",
+            prefix: "np-fake-browser-",
           });
           const executable = path.join(directory, "chrome-headless-shell");
           const exitRecord = path.join(directory, "exited");
@@ -510,7 +548,7 @@ fs.createReadStream(null, { fd: 3 }).on("end", quit).on("data", (chunk) => {
           const fileSystem = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
           const directory = yield* fileSystem.makeTempDirectoryScoped({
-            prefix: "t3-fake-browser-",
+            prefix: "np-fake-browser-",
           });
           const executable = path.join(directory, "chrome-headless-shell");
           yield* fileSystem.writeFileString(
@@ -538,7 +576,7 @@ fs.createReadStream(null, { fd: 3 }).on("end", quit).on("data", (chunk) => {
           const fileSystem = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
           const directory = yield* fileSystem.makeTempDirectoryScoped({
-            prefix: "t3-fake-browser-",
+            prefix: "np-fake-browser-",
           });
           const executable = path.join(directory, "chrome-headless-shell");
           const refusal =
@@ -595,7 +633,7 @@ fs.createReadStream(null, { fd: 3 }).on("end", quit).on("data", (chunk) => {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const htmlRender = yield* HtmlRender.HtmlRender;
-        const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-html-files-" });
+        const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "np-html-files-" });
         const secret = path.join(directory, "secret.js");
         yield* fileSystem.writeFileString(secret, 'window.secret = "abc123";');
         const secretUrl = NodeURL.pathToFileURL(secret).href;

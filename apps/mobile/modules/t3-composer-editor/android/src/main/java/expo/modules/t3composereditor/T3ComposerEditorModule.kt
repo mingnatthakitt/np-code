@@ -11,7 +11,7 @@ import org.json.JSONArray
 internal object T3ComposerClipboard {
   // Pasted thread links become chips in JS; packages/shared/src/threadLinks.ts parses them.
   fun hasThreadLink(text: String): Boolean =
-    text.contains("t3-thread://v2/") || text.contains("https://app.t3.codes/threads/")
+    text.contains("np-thread://v2/") || text.contains("https://app.np-code.invalid/threads/")
 
   // Clipboard bridges can echo our text back without its HTML context metadata.
   private var copiedContext: Pair<String, String>? = null
@@ -27,7 +27,7 @@ internal object T3ComposerClipboard {
     val records = payload?.optJSONArray("records")
     if (payload == null || records == null) {
       copiedContext = null
-      clipboard.setPrimaryClip(ClipData.newPlainText("T3 Code", text))
+      clipboard.setPrimaryClip(ClipData.newPlainText("np-code", text))
       return
     }
     val all = (0 until records.length()).map { records.getJSONObject(it) }
@@ -47,14 +47,14 @@ internal object T3ComposerClipboard {
     clipboard.setPrimaryClip(
       if (selected.isEmpty()) {
         ClipData.newPlainText(
-          "T3 Code",
+          "np-code",
           text
         )
       } else {
         ClipData.newHtmlText(
-          "T3 Code",
+          "np-code",
           text,
-          "<pre data-t3-context-fragment=\"$encoded\">$escaped</pre>"
+          "<pre data-np-context-fragment=\"$encoded\">$escaped</pre>"
         )
       }
     )
@@ -75,7 +75,7 @@ internal object T3ComposerClipboard {
       "text" to text,
       "html" to html,
       "fragment" to
-        if (!html.contains("data-t3-context-fragment=")) copied?.second.orEmpty() else ""
+        if (!html.contains("data-np-context-fragment=")) copied?.second.orEmpty() else ""
     )
   }
 }

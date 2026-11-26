@@ -1,0 +1,4 @@
+interface:
+  display_name: "np-code App Testing"
+  short_description: "Test web and desktop in np-code's Browser panel"
+  default_prompt: "Use $test-np-app to verify the affected web or desktop flow through np-code's Browser panel."

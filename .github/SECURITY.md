@@ -1,8 +1,8 @@
 # Security policy
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+Report security vulnerabilities in np-code through
+[GitHub private vulnerability reporting](https://github.com/mingnatthakitt/np-code/security/advisories/new).
+Please do not disclose them publicly until we have had a reasonable opportunity to investigate and
+remediate them.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+np-code is an unofficial fork of T3 Code. Do not report np-code vulnerabilities to T3 Tools, Inc.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test np-code Mobile"
+  short_description: "Test iOS and Android in np-code's Device panel"
+  default_prompt: "Use $test-np-mobile to verify the affected native mobile flow through np-code's Device panel and AgentDevice."

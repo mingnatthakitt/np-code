@@ -1,5 +1,5 @@
-import { MessageId, ProjectId, ThreadId } from "@t3tools/contracts";
-import { isMacPlatform } from "@t3tools/shared/keybindings";
+import { MessageId, ProjectId, ThreadId } from "@np-code/contracts";
+import { isMacPlatform } from "@np-code/shared/keybindings";
 import { type CxOptions, cx } from "class-variance-authority";
 import * as Hex from "effect/encoding/Hex";
 import { msg } from "gt-react";

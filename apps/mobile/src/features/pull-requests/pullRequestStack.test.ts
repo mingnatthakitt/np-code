@@ -1,5 +1,5 @@
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import { ProjectId, type PullRequestStack, type ThreadPullRequestLink } from "@t3tools/contracts";
+import { sourceControlClients } from "@np-code/client-runtime/source-control-clients";
+import { ProjectId, type PullRequestStack, type ThreadPullRequestLink } from "@np-code/contracts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   pullRequestLayerParams,

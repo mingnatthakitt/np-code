@@ -7,7 +7,7 @@ import Network
 final class T3SocksListener {
   typealias AccessRequest = (@escaping (String?) -> Void) -> Void
 
-  private let queue = DispatchQueue(label: "com.t3tools.preview-tunnel")
+  private let queue = DispatchQueue(label: "com.mingnatthakitt.preview-tunnel")
   private let requestAccess: AccessRequest
   private var listener: NWListener?
   private var connections: [ObjectIdentifier: T3SocksConnection] = [:]
@@ -246,7 +246,7 @@ private final class T3SocksConnection {
           self.onOutcome(
             T3TunnelFailure.classify(
               status: response?.statusCode,
-              portRefused: response?.value(forHTTPHeaderField: "x-t3-tunnel-port-refused") != nil
+              portRefused: response?.value(forHTTPHeaderField: "x-np-tunnel-port-refused") != nil
             ))
           return self.finish(socksReply(replyFailure))
         }

@@ -1,5 +1,5 @@
-import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { scopeProjectRef, scopeThreadRef } from "@np-code/client-runtime/environment";
+import { EnvironmentId, MessageId, ProjectId, ThreadId } from "@np-code/contracts";
 import { Profiler } from "react";
 import { expect, it, vi } from "vite-plus/test";
 

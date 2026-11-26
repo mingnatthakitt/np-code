@@ -1,4 +1,4 @@
-import type { ServerProviderSkill } from "@t3tools/contracts";
+import type { ServerProviderSkill } from "@np-code/contracts";
 
 /**
  * Claude expands one skill per message only when `/name` starts the text block.

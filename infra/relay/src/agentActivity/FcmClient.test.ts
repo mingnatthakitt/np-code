@@ -48,7 +48,7 @@ const config = {
 } satisfies RelayConfiguration.RelayConfiguration["Service"];
 const input = {
   token: "device-token",
-  packageName: "com.t3tools.t3code.dev",
+  packageName: "com.mingnatthakitt.npcode.dev",
   data: { t3_kind: "agent_activity", active: "true" },
   alert: false,
 };
@@ -133,7 +133,7 @@ describe("FCM delivery", () => {
             android: {
               priority: "HIGH",
               ttl: "300s",
-              collapse_key: "t3-agent-activity",
+              collapse_key: "np-agent-activity",
               restricted_package_name: input.packageName,
             },
           },

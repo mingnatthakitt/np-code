@@ -3,9 +3,9 @@
     "details": [
       {
         "appIDs": [
-          "ARK85ZXQ4Z.com.t3tools.t3code",
-          "ARK85ZXQ4Z.com.t3tools.t3code.preview",
-          "ARK85ZXQ4Z.com.t3tools.t3code.dev"
+          "XXXXXXXXXX.com.mingnatthakitt.npcode",
+          "XXXXXXXXXX.com.mingnatthakitt.npcode.preview",
+          "XXXXXXXXXX.com.mingnatthakitt.npcode.dev"
         ],
         "components": [{ "/": "/threads/*" }]
       }

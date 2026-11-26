@@ -3,7 +3,7 @@ import * as Dialog from "../../components/ui/Dialog";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import * as Application from "expo-application";
 import Constants from "expo-constants";
-import { settlePromise } from "@t3tools/client-runtime/state/runtime";
+import { settlePromise } from "@np-code/client-runtime/state/runtime";
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -35,6 +35,12 @@ export function SettingsAboutRouteScreen() {
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
       >
         <AppSettingsSection />
+        <Text className="px-4 text-sm text-foreground-muted">
+          <T>
+            np-code is based on the T3 Code source code. It is not affiliated with, endorsed by, or
+            maintained by T3 Tools, Inc.
+          </T>
+        </Text>
       </ScrollView>
     </SettingsScreen>
   );

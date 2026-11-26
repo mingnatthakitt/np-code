@@ -85,8 +85,8 @@ function shouldPreserveOriginHeader(policy: MainWindowRequestHeaderPolicy, url: 
 }
 
 /**
- * Strips Electron's synthetic `Origin` (`t3code://app`) and `Sec-Fetch-*` headers on outbound
- * main-window requests so origin-checking reverse proxies treat Desktop like native T3 clients.
+ * Strips Electron's synthetic `Origin` (`npcode://app`) and `Sec-Fetch-*` headers on outbound
+ * main-window requests so origin-checking reverse proxies treat Desktop like native np-code clients.
  */
 export function stripDesktopOriginHeaders(
   policy: MainWindowRequestHeaderPolicy,

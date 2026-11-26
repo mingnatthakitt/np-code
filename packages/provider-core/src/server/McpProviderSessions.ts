@@ -1,9 +1,9 @@
 // @effect-diagnostics nodeBuiltinImport:off -- Pure synchronous hashing keeps page matching bounded without a runtime dependency.
 import * as NodeCrypto from "node:crypto";
-import type { ProviderApprovalPushHooks, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
-import type { HtmlRenderReference } from "@t3tools/shared/htmlRender";
-import { stableStringify } from "@t3tools/shared/relaySigning";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import type { ProviderApprovalPushHooks, ProviderInstanceId, ThreadId } from "@np-code/contracts";
+import type { HtmlRenderReference } from "@np-code/shared/htmlRender";
+import { stableStringify } from "@np-code/shared/relaySigning";
+import { resolveNpMcpToolId } from "@np-code/shared/npMcpToolPresentation";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -40,8 +40,8 @@ interface KeptToolResult {
   readonly output: Record<string, unknown>;
 }
 
-/** What one of T3's own MCP tools is asking the person behind a thread to approve. */
-export interface T3ApprovalRequest {
+/** What one of np-code's own MCP tools is asking the person behind a thread to approve. */
+export interface NpApprovalRequest {
   /** The whole question, as the provider's client hands it on. */
   readonly message: string;
   readonly pushHooks?: ProviderApprovalPushHooks | undefined;
@@ -49,8 +49,8 @@ export interface T3ApprovalRequest {
   readonly state?: string | undefined;
 }
 
-/** A request T3 is waiting on, and what the person answered once an adapter has shown it. */
-export interface KeptApprovalRequest extends T3ApprovalRequest {
+/** A request np-code is waiting on, and what the person answered once an adapter has shown it. */
+export interface KeptApprovalRequest extends NpApprovalRequest {
   readonly id: string;
   readonly approved?: boolean | undefined;
 }
@@ -75,8 +75,7 @@ export class McpProviderSessions extends Context.Service<
     readonly clear: (threadId: ThreadId) => Effect.Effect<void>;
     readonly recordHtmlRender: (
       threadId: ThreadId,
-      input: {
-        readonly html: string;
+      input: ({ readonly html: string } | { readonly openui: string }) & {
         readonly path?: string | undefined;
         readonly title: string;
         readonly height: number;
@@ -111,22 +110,22 @@ export class McpProviderSessions extends Context.Service<
     ) => Effect.Effect<Record<string, unknown> | undefined>;
     readonly clearToolResults: (threadId: ThreadId) => Effect.Effect<void>;
     // The provider's client hands an adapter a server name and the message. This is how the
-    // adapter learns a request is T3's own, and what it names, from T3 itself: kept from when
-    // T3 asks until it has the answer. Recording returns the request's own id, and only that id
+    // adapter learns a request is np-code's own, and what it names, from np-code itself: kept from when
+    // np-code asks until it has the answer. Recording returns the request's own id, and only that id
     // forgets it: two calls may ask the same thing at once, and one may outlive its session.
     readonly recordApprovalRequest: (
       threadId: ThreadId,
-      request: T3ApprovalRequest,
+      request: NpApprovalRequest,
     ) => Effect.Effect<string>;
     readonly findApprovalRequest: (
       threadId: ThreadId,
       message: string,
     ) => Effect.Effect<KeptApprovalRequest | undefined>;
     readonly forgetApprovalRequest: (threadId: ThreadId, id: string) => Effect.Effect<void>;
-    // An adapter that shows T3's own requests says so for its provider instance and passes on
+    // An adapter that shows np-code's own requests says so for its provider instance and passes on
     // each answer the person gave in the app. It is handed the message and no id, so the answer
     // counts for every request of the thread asking `message` that has none yet. For those
-    // instances that answer, not the client's reply, is what T3 goes by.
+    // instances that answer, not the client's reply, is what np-code goes by.
     readonly showsApprovalRequests: (providerInstanceId: ProviderInstanceId) => Effect.Effect<void>;
     readonly areApprovalRequestsShown: (
       providerInstanceId: ProviderInstanceId,
@@ -142,10 +141,11 @@ export class McpProviderSessions extends Context.Service<
       id: string,
     ) => Effect.Effect<KeptApprovalRequest | undefined>;
   }
->()("@t3tools/provider-core/server/McpProviderSessions") {}
+>()("@np-code/provider-core/server/McpProviderSessions") {}
 
 interface PageInput {
   readonly html?: unknown;
+  readonly openui?: unknown;
   readonly path?: unknown;
   readonly title?: unknown;
   readonly height?: unknown;
@@ -158,16 +158,20 @@ const matchingPageIndex = (kept: ReadonlyArray<KeptHtmlRender>, input: PageInput
       : input.height;
   const sameFrame = (page: KeptHtmlRender) => page.title === input.title && page.height === height;
   const path = input.path;
-  // The handler refuses a call with both sources, so it published nothing to recover. Its decoder
+  // The handler refuses a call with several sources, so it published nothing to recover. Its decoder
   // reads null as an omitted source.
-  if (path !== undefined && path !== null && input.html !== undefined && input.html !== null) {
+  const sources = [path, input.html, input.openui].filter(
+    (source) => source !== undefined && source !== null,
+  );
+  if (sources.length > 1) {
     return -1;
   }
   if (typeof path === "string" && path.length > 0) {
     // An edited file is published again under the same path; completions arrive in publish order.
     return kept.findIndex((page) => page.path === path && sameFrame(page));
   }
-  const html = input.html;
+  // An inline page and an OpenUI program are both matched by their text.
+  const html = input.html ?? input.openui;
   if (typeof html !== "string" || html.length === 0) {
     return -1;
   }
@@ -293,6 +297,7 @@ const make = Effect.gen(function* () {
     }),
     recordHtmlRender: Effect.fn("McpProviderSessions.recordHtmlRender")(
       function (threadId, input, reference) {
+        const text = "openui" in input ? input.openui : input.html;
         return Ref.update(htmlRenders, (current) =>
           new Map(current).set(
             threadId,
@@ -302,10 +307,10 @@ const make = Effect.gen(function* () {
                 path: input.path,
                 title: input.title,
                 height: input.height,
-                htmlLength: input.html.length,
-                htmlHash: hashText(input.html),
+                htmlLength: text.length,
+                htmlHash: hashText(text),
                 // Copy the tail so its backing storage cannot retain the entire HTML string.
-                htmlEnd: Buffer.from(input.html.slice(-KEPT_HTML_END_LENGTH), "utf16le").toString(
+                htmlEnd: Buffer.from(text.slice(-KEPT_HTML_END_LENGTH), "utf16le").toString(
                   "utf16le",
                 ),
                 reference,
@@ -353,7 +358,7 @@ const make = Effect.gen(function* () {
             return;
           }
         }
-        const canonicalTool = resolveT3McpToolId(toolName) ?? toolName;
+        const canonicalTool = resolveNpMcpToolId(toolName) ?? toolName;
         const entry: KeptToolResult = {
           toolName: canonicalTool,
           inputHash: hashToolInput(input),
@@ -377,7 +382,7 @@ const make = Effect.gen(function* () {
     ),
     takeToolResult: Effect.fn("McpProviderSessions.takeToolResult")(
       function (threadId, toolName, input, reported) {
-        const canonicalTool = resolveT3McpToolId(toolName) ?? toolName;
+        const canonicalTool = resolveNpMcpToolId(toolName) ?? toolName;
         return Ref.modify(toolResultState, (state) => {
           const kept = state.entries.get(threadId) ?? [];
           const index = matchingToolResultIndex(kept, canonicalTool, input, reported);

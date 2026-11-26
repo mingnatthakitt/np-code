@@ -15,13 +15,13 @@ it("removes URL credentials, query parameters, and fragments from error transpor
 });
 
 it.each([
-  ["git@github.com:T3Tools/t3code.git", "T3Tools/t3code"],
-  ["github.com:T3Tools/t3code.git", "T3Tools/t3code"],
-  ["gitlab.com:T3Tools/platform/t3code", "T3Tools/platform/t3code"],
-  ["https://github.com/T3Tools/t3code.git", "T3Tools/t3code"],
-  ["https://github.com/T3Tools/t3code.git?view=compact", "T3Tools/t3code"],
-  ["https://github.com/T3Tools/t3code.git#section", "T3Tools/t3code"],
-  ["C:/repos/t3code", null],
+  ["git@github.com:NpCode/npcode.git", "NpCode/npcode"],
+  ["github.com:NpCode/npcode.git", "NpCode/npcode"],
+  ["gitlab.com:NpCode/platform/npcode", "NpCode/platform/npcode"],
+  ["https://github.com/NpCode/npcode.git", "NpCode/npcode"],
+  ["https://github.com/NpCode/npcode.git?view=compact", "NpCode/npcode"],
+  ["https://github.com/NpCode/npcode.git#section", "NpCode/npcode"],
+  ["C:/repos/npcode", null],
 ])("reads the repository path of %s", (remoteUrl, expected) => {
   assert.strictEqual(repositoryPathFromRemoteUrl(remoteUrl), expected);
 });
