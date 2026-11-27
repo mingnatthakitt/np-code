@@ -11,6 +11,7 @@ import {
   describeCustomOrchestrationProblem,
   type CustomOrchestrationAvailability,
 } from "./customOrchestrationModels.ts";
+import { MAX_MODEL_FAILURES } from "./ModelFailures.ts";
 
 const COMMAND = /^\s*\/([a-z0-9-]+)(?:\s+([\s\S]*))?$/u;
 
@@ -67,8 +68,7 @@ function orchestratorNote(
       ];
 }
 
-const NEXT_TARGET =
-  "If delegate_task refuses a target, or its task fails on a usage limit or an unavailable provider or model, tell the user which and why, then try the next target listed";
+const NEXT_TARGET = `If delegate_task refuses a target, or its task fails on a usage limit or an unavailable provider or model, or its tasks fail ${MAX_MODEL_FAILURES + 1} times in a row for any reason, tell the user which and why, then try the next target listed`;
 
 /**
  * What each turn of a Custom Orchestration thread carries after the user's words, read from

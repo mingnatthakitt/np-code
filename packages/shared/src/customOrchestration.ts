@@ -67,8 +67,9 @@ export function customOrchestrationModelProblem(
 
 export interface ResolvedCustomOrchestrationModel<Problem> {
   /**
-   * The first model that can run. With none, the first that only waits on a usage limit, so its
-   * provider reports the limit and the usual recovery applies. Null when nothing can run.
+   * The first model that can run. With none, the first ruled out only for now, by a usage limit
+   * (so its provider reports it and the usual recovery applies) or by repeated failures (so the
+   * user can still try it). Null when nothing can run.
    */
   readonly selection: ModelSelection | null;
   /** The configured model and fallbacks that can run now, in order. */
@@ -93,7 +94,10 @@ export function resolveCustomOrchestrationModel<Problem extends { readonly kind:
   }
   return {
     selection:
-      usable[0] ?? skipped.find((item) => item.problem.kind === "limit")?.selection ?? null,
+      usable[0] ??
+      skipped.find((item) => item.problem.kind === "limit" || item.problem.kind === "failing")
+        ?.selection ??
+      null,
     usable,
     skipped,
   };

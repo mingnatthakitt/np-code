@@ -103,3 +103,33 @@ describe("UsageLimitsPooled next refill", () => {
     await expect.element(screen.getByText(/^↻ \+\d+%$/)).not.toBeInTheDocument();
   });
 });
+
+describe("UsageLimitsPooled Antigravity", () => {
+  const antigravity = (enabled: boolean): ServerProvider => {
+    const { usageLimits: _usageLimits, ...provider } = managedChatGpt("antigravity", "Antigravity");
+    return { ...provider, driver: ProviderDriverKind.make("antigravity"), enabled };
+  };
+  const presentations = (enabled: boolean) =>
+    new Map([
+      [
+        EnvironmentId.make("desk"),
+        {
+          entry: { target: { label: "Desk" } },
+          serverConfig: { providers: [antigravity(enabled)] },
+        },
+      ],
+    ]);
+
+  it("lists an enabled provider by name without any quota", async () => {
+    await using screen = await render(
+      <UsageLimitsPooled presentations={presentations(true)} now={Date.parse(checkedAt)} />,
+    );
+    await expect.element(screen.getByRole("heading", { name: /Antigravity/ })).toBeVisible();
+    await expect.element(screen.getByText(/% left|No provider/)).not.toBeInTheDocument();
+
+    await screen.rerender(
+      <UsageLimitsPooled presentations={presentations(false)} now={Date.parse(checkedAt)} />,
+    );
+    await expect.element(screen.getByRole("heading")).not.toBeInTheDocument();
+  });
+});

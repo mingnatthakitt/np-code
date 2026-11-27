@@ -84,6 +84,7 @@ import {
 } from "./customOrchestrationModels.ts";
 import { ThreadWorktreeRestore } from "../workspace/restoreMissingWorktree.ts";
 import { checkOutput, outputRequestProblem } from "./runOutput.ts";
+import * as ModelFailures from "./ModelFailures.ts";
 import { routineSpan } from "@t3tools/shared/observability";
 
 export type ThreadManagementSendMode = "auto" | "queue" | "steer" | "restart";
@@ -657,6 +658,7 @@ const make = Effect.gen(function* () {
   const legacyImporter = yield* LegacyV1ThreadImporter.LegacyV1ThreadImporter;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const providerRegistry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
+  const modelFailures = yield* Effect.serviceOption(ModelFailures.ModelFailures);
   const receipts = yield* CommandReceiptStore.CommandReceiptStoreV2;
   const worktreeRestore = yield* ThreadWorktreeRestore;
 
@@ -897,7 +899,12 @@ const make = Effect.gen(function* () {
       if (steered?.orchestration === "custom") return { ...command, modelSelection: steered };
       projectId = projection.thread.projectId;
     }
-    const problemOf = yield* customOrchestrationAvailability(providerRegistry, settings, projectId);
+    const problemOf = yield* customOrchestrationAvailability(
+      providerRegistry,
+      modelFailures,
+      settings,
+      projectId,
+    );
     const { selection, skipped } = resolveCustomOrchestrationModel(configured, problemOf);
     if (selection === null) {
       return yield* reject(

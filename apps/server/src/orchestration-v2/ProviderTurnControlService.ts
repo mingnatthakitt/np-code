@@ -27,6 +27,7 @@ import { expandCustomOrchestrationCommand } from "./customOrchestrationPrompt.ts
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
+import * as ModelFailures from "./ModelFailures.ts";
 import { withVisualReplyInstructions } from "./visualReply.ts";
 
 const yieldToRuntime = Effect.yieldNow.pipe(
@@ -133,6 +134,7 @@ export const layer: Layer.Layer<
     const mcpAppModelContext = yield* McpAppModelContext.McpAppModelContext;
     const serverSettings = yield* ServerSettings.ServerSettingsService;
     const providerRegistry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
+    const modelFailures = yield* Effect.serviceOption(ModelFailures.ModelFailures);
 
     const load = Effect.fn("ProviderTurnControlService.load")(function* (input: {
       readonly threadId: ThreadId;
@@ -465,6 +467,7 @@ export const layer: Layer.Layer<
             running.orchestration === "custom"
               ? yield* customOrchestrationTurn(
                   providerRegistry,
+                  modelFailures,
                   yield* serverSettings.getSettings.pipe(Effect.orDie),
                   (yield* projections.getThread(input.threadId)).projectId,
                   running,
