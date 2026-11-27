@@ -1,6 +1,7 @@
 import * as WorktreeBranchSync from "./WorktreeBranchSync.ts";
 import * as GuestShareService from "../guest/GuestShareService.ts";
 import * as UsageLimitRecoveryWorker from "./UsageLimitRecoveryWorker.ts";
+import * as ModelFailures from "./ModelFailures.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as Layer from "effect/Layer";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
@@ -183,6 +184,9 @@ const layerRunExecutionServiceProvided = RunExecutionService.layer.pipe(
   ),
 );
 
+// One memoized count, read by every place that picks a Custom Orchestration model.
+const layerModelFailuresProvided = ModelFailures.layer.pipe(Layer.provide(layerEventSink));
+
 const layerProviderTurnStartServiceProvided = ProviderTurnStartService.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
@@ -197,6 +201,7 @@ const layerProviderTurnStartServiceProvided = ProviderTurnStartService.layer.pip
       TurnItemPositionStore.layer,
       // The same instance as thread management's, which hands over send-time recreations.
       layerThreadWorktreeRestore,
+      layerModelFailuresProvided,
     ),
   ),
 );
@@ -208,6 +213,7 @@ const layerProviderTurnControlServiceProvided = ProviderTurnControlService.layer
       McpAppModelContext.layer,
       ProjectionStore.layer,
       layerProviderSessionManagerProvided,
+      layerModelFailuresProvided,
     ),
   ),
 );
@@ -295,6 +301,7 @@ const layerThreadManagementProvided = ThreadManagementService.layerWithLegacyImp
       layerCommandReceiptStoreProvided,
       layerProviderSessionManagerProvided,
       layerThreadWorktreeRestore,
+      layerModelFailuresProvided,
     ),
   ),
 );

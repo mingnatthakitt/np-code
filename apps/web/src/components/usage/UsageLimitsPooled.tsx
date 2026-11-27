@@ -12,6 +12,7 @@ import {
   remainingPercent,
   type ResetCreditChoice,
 } from "@np-code/shared/usageLimits";
+import { isProviderAvailable, ProviderDriverKind } from "@np-code/contracts";
 import { T, Var, useGT, useMessages } from "gt-react";
 import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { normalizeProviderAccentColor } from "@np-code/client-runtime/state/provider-instance-display";
@@ -644,23 +645,32 @@ function PoolWindowCard({
   );
 }
 
+function ProviderHeading({ driver }: { readonly driver: LimitPool["driver"] }) {
+  const label = providerClients.get(driver)?.label ?? String(driver);
+  return (
+    <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
+      <ProviderInstanceIcon
+        driverKind={driver}
+        displayName={label}
+        indicatorBackground="var(--background)"
+        className="size-5"
+        iconClassName="size-4 text-foreground/80"
+      />
+      {label}
+    </h2>
+  );
+}
+
+// Antigravity offers no supported way to read quota, so the page lists it by name alone.
+const ANTIGRAVITY = ProviderDriverKind.make("antigravity");
+
 function PoolSection({ pool, now }: { readonly pool: LimitPool; readonly now: number }) {
   const color = barColor(pool.driver);
-  const label = providerClients.get(pool.driver)?.label ?? String(pool.driver);
   const windows = displayLimitWindows(pool);
   const m = useMessages();
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
-        <ProviderInstanceIcon
-          driverKind={pool.driver}
-          displayName={label}
-          indicatorBackground="var(--background)"
-          className="size-5"
-          iconClassName="size-4 text-foreground/80"
-        />
-        {label}
-      </h2>
+      <ProviderHeading driver={pool.driver} />
       {windows.map((window) => {
         const details =
           pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
@@ -694,12 +704,24 @@ export function UsageLimitsPooled({
   const quotaSources = collectHttpQuotaSources(presentations);
   const notices = collectLimitNotices(presentations, m);
   const externalLinks = collectExternalUsageLinks(presentations, m);
+  const listsAntigravity =
+    !pools.some((pool) => pool.driver === ANTIGRAVITY) &&
+    [...presentations.values()].some((presentation) =>
+      presentation.serverConfig?.providers.some(
+        (provider) =>
+          provider.driver === ANTIGRAVITY &&
+          provider.enabled &&
+          provider.installed &&
+          isProviderAvailable(provider),
+      ),
+    );
   return (
     <div className="flex flex-col gap-8">
       {pools.length === 0 &&
       notices.length === 0 &&
       externalLinks.length === 0 &&
-      quotaSources.length === 0 ? (
+      quotaSources.length === 0 &&
+      !listsAntigravity ? (
         <p className="text-sm text-muted-foreground">
           <T>No provider on the selected environments reports subscription limits.</T>
         </p>
@@ -711,6 +733,7 @@ export function UsageLimitsPooled({
           </Fragment>
         ))}
       </SegmentPopoverContext>
+      {listsAntigravity ? <ProviderHeading driver={ANTIGRAVITY} /> : null}
       <Popover handle={segmentPopover} actionsRef={segmentPopoverActions}>
         {({ payload }) =>
           payload ? (

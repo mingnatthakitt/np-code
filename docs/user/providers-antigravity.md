@@ -52,6 +52,6 @@ Add a separate Antigravity instance in **Settings → Providers** for each Googl
 
 ## Usage and troubleshooting
 
-- Check 5-hour and weekly Gemini / shared Claude & GPT quotas under **Usage → Limits**.
+- Antigravity does not report quota to np-code. **Usage → Limits** lists it by name only (web and desktop); token history still appears under **Usage**.
 - Use **Refresh provider status** (web/desktop) or **Refresh models** (mobile) to reload models and access.
 - For `SUBSCRIPTION_REQUIRED` or account restriction errors, see [Google's account plans](https://antigravity.google/docs/plans).

@@ -97,6 +97,19 @@ describe("customOrchestrationInstructions", () => {
     );
   });
 
+  it("moves past a model that keeps failing, and says so", () => {
+    const text = customOrchestrationInstructions(settings, {
+      ...turn(),
+      problemOf: (selection) =>
+        selection.model === "deep-model" ? { kind: "failing", failures: 4 } : null,
+    });
+
+    expect(text).toContain(
+      '{"providerInstanceId":"claudeAgent","model":"deep-fallback","options":[]}. Unavailable now: deep-model (its last 4 runs failed). Tell the user that a fallback is standing in.',
+    );
+    expect(text).toContain("fail 4 times in a row for any reason");
+  });
+
   it("says nothing about a fallback that is unavailable while the model itself can run", () => {
     const text = customOrchestrationInstructions(settings, turn(["deep-fallback"]));
 

@@ -41,11 +41,12 @@ Then choose **Custom Orchestration** in the model picker. Picking a model there 
 
 ### Fallback models
 
-The orchestrator, each task kind, and each reviewer can have up to three fallbacks, tried in order. A fallback stands in while the model before it can't run: its provider is disabled, signed out, or unavailable, the model is no longer offered, or it has reached a usage limit. np-code only knows about limits that the provider reports.
+The orchestrator, each task kind, and each reviewer can have up to three fallbacks, tried in order. A fallback stands in while the model before it can't run: its provider is disabled, signed out, or unavailable, the model is no longer offered, it has reached a usage limit, or its last four or more runs failed. np-code only knows about limits that the provider reports, so for a provider that reports none, such as Antigravity, repeated failures are what move you to a fallback.
 
-- A standing-in orchestrator is shown above the composer. For task kinds and reviewers, the orchestrator tells you which fallback it used.
+- A standing-in orchestrator is shown above the composer, except after repeated failures, where the orchestrator tells you in its reply. For task kinds and reviewers, the orchestrator tells you which fallback it used.
 - If delegated work fails on a limit partway through, the orchestrator is told to say so and try the next fallback.
-- A failed orchestrator turn isn't retried for you. Your next message uses the fallback once np-code sees the limit.
+- A failed orchestrator turn isn't retried for you. Your next message uses the fallback once np-code sees the limit or the fourth failure in a row.
+- A model skipped for failing is tried again an hour after its last failure. One successful run clears the count, and so does restarting np-code.
 - Messages np-code sends on its own, such as resuming after a limit, stay on the thread's current model.
 
-When nothing configured can run, a task kind is skipped and a review continues without that reviewer, and the orchestrator says so. For the orchestrator itself, if its models are only at their limits, the message goes to the first of them so the provider can report the limit; otherwise you can't send until one can run.
+When nothing configured can run, a task kind is skipped and a review continues without that reviewer, and the orchestrator says so. For the orchestrator itself, if its models are only at their limits or failing, the message goes to the first of them so you can still try it; otherwise you can't send until one can run.

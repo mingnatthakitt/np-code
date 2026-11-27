@@ -41,6 +41,7 @@ import * as ProviderAdapter from "@np-code/provider-core/server/ProviderAdapter"
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import * as LegacyV1ThreadImporter from "./legacy/LegacyV1ThreadImporter.ts";
+import * as ModelFailures from "./ModelFailures.ts";
 import {
   ThreadWorktreeRestore,
   WorktreeRecreateError,
@@ -237,6 +238,18 @@ it.effect.each([
     expected: "configured-model",
   },
   {
+    label: "its fallback after the orchestrator failed four runs in a row",
+    configured: true,
+    failing: ["configured-model"],
+    expected: "fallback-model",
+  },
+  {
+    label: "the configured model when every model keeps failing",
+    configured: true,
+    failing: ["configured-model", "fallback-model"],
+    expected: "configured-model",
+  },
+  {
     label: "a refusal when no configured model can run",
     configured: true,
     missing: true,
@@ -314,6 +327,26 @@ it.effect.each([
           provider(fallback.instanceId, fallback.model),
         ]),
       }),
+    ),
+    Layer.provide(
+      Layer.effect(
+        ModelFailures.ModelFailures,
+        Effect.gen(function* () {
+          const failures = yield* ModelFailures.make;
+          for (const selection of [orchestrator, fallback]) {
+            if (!row.failing?.includes(selection.model)) continue;
+            for (const second of [0, 1, 2, 3]) {
+              yield* failures.record({
+                modelSelection: selection,
+                status: "failed",
+                startedAt: DateTime.makeUnsafe(0),
+                completedAt: DateTime.makeUnsafe(second * 1_000),
+              } as OrchestrationV2Run);
+            }
+          }
+          return failures;
+        }),
+      ),
     ),
     Layer.provideMerge(layerReceiptsTest),
   );

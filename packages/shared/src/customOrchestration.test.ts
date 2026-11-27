@@ -88,7 +88,7 @@ describe("customOrchestrationModelProblem", () => {
 describe("resolveCustomOrchestrationModel", () => {
   const model = (name: string) => ({ ...selection, model: name });
   const entry = { modelSelection: model("primary"), fallbacks: [model("first"), model("second")] };
-  const resolve = (problems: Record<string, "provider" | "limit">) =>
+  const resolve = (problems: Record<string, "provider" | "limit" | "failing">) =>
     resolveCustomOrchestrationModel(entry, (candidate) => {
       const kind = problems[candidate.model];
       return kind === undefined ? null : { kind };
@@ -97,6 +97,10 @@ describe("resolveCustomOrchestrationModel", () => {
   it("takes the first model that can run, in the configured order", () => {
     expect(resolve({})).toBe("primary");
     expect(resolve({ primary: "limit", first: "provider" })).toBe("second");
+  });
+
+  it("with none able to run, keeps one that is only failing for now", () => {
+    expect(resolve({ primary: "provider", first: "failing", second: "provider" })).toBe("first");
   });
 
   it("with none able to run, keeps one that only waits on its limit", () => {

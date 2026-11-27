@@ -97,6 +97,7 @@ import {
   restartCancelledBackgroundWorkNote,
   stoppedDelegatedTasksNote,
 } from "./RestartBackgroundNote.ts";
+import * as ModelFailures from "./ModelFailures.ts";
 
 export class ProviderTurnStartError extends Schema.TaggedError<ProviderTurnStartError>()(
   "ProviderTurnStartError",
@@ -368,6 +369,7 @@ export const layer: Layer.Layer<
     const projects = yield* ProjectService.ProjectService;
     const serverSettings = yield* ServerSettings.ServerSettingsService;
     const providerRegistry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
+    const modelFailures = yield* Effect.serviceOption(ModelFailures.ModelFailures);
     const setupScripts = yield* ProjectSetupScriptRunner.ProjectSetupScriptRunner;
     const providerAuth = yield* ProviderAuthService.ProviderAuthService;
     const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
@@ -1211,6 +1213,7 @@ export const layer: Layer.Layer<
         run.modelSelection.orchestration === "custom"
           ? yield* customOrchestrationTurn(
               providerRegistry,
+              modelFailures,
               yield* serverSettings.getSettings.pipe(Effect.orDie),
               projection.thread.projectId,
               run.modelSelection,
