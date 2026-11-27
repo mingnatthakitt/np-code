@@ -59,7 +59,7 @@ it("feedback subjects name every listed t3 command", () => {
 
 const hidden = (tool: string) =>
   new McpBridge.AcpMcpBridgeError({
-    message: "np-code MCP tools/call failed.",
+    message: "T3 Code MCP tools/call failed.",
     rpcError: { code: -32602, message: `Tool '${tool}' not found` },
   });
 

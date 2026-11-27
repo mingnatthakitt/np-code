@@ -147,7 +147,7 @@ export class HtmlRenderOpenUiUnavailableError extends Schema.TaggedError<HtmlRen
   { cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return "This np-code install is missing the OpenUI renderer. Pass html instead.";
+    return "This T3 Code install is missing the OpenUI renderer. Pass html instead.";
   }
 }
 

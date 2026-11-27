@@ -160,7 +160,39 @@ const EXCLUDES = [
   },
 ];
 
-const isExcluded = (file, line) => EXCLUDES.some((e) => e.file.test(file) && e.line.test(line));
+// Text only agents read keeps upstream's wording, so merges stay quiet and upstream's evals apply.
+const AGENT_ONLY_FILES = new RegExp(
+  `^(?:${[
+    "packages/provider-core/src/server/(?:orchestrationInstructions|runtimeInstructions|textGenerationPrompts)",
+    "packages/shared/src/themeCss",
+    "packages/contracts/src/orchestratorMcp",
+    "packages/provider-acp/src/server/mcpOverAcpBridge",
+    "apps/server/src/mcp/",
+    "apps/server/src/cli/acpMcpBridge",
+    "apps/server/src/orchestration-v2/(?:ContextHandoffService|RestartBackgroundNote|pullRequestWatch|PullRequestWatchReactor|customOrchestrationPrompt)",
+    "apps/server/src/device/AgentDeviceShim",
+    "apps/server/src/feedback/FeedbackReport",
+    "apps/server/src/htmlRender/",
+    "apps/server/src/triage/triagePrompt",
+    "\\.github/triage/PLAYBOOK\\.md",
+  ].join("|")})`,
+);
+const AGENT_ONLY = [
+  { file: AGENT_ONLY_FILES, line: /./, reason: "only agents read it" },
+  {
+    file: /^packages\/contracts\/src\/orchestrationV2/,
+    line: /\[T3 Code|T3 Code's tools/,
+    reason: "sender notes prefixed to agent messages, in an otherwise user-visible file",
+  },
+  {
+    file: /\.test\.tsx?$/,
+    line: /(?:## )T3 Code |T3 Code orchestration|\[T3 Code:|T3 Code MCP |T3 Code interaction mode|T3 Code manages|T3 Code's device|T3 server restarted/,
+    reason: "asserts agent-only text",
+  },
+];
+
+const isExcluded = (file, line) =>
+  [...EXCLUDES, ...AGENT_ONLY].some((e) => e.file.test(file) && e.line.test(line));
 
 // Text matching this keeps upstream's name: the fork notice, the link-session prefix that peers
 // match on, and the name of T3's own GitHub app.
@@ -189,6 +221,7 @@ const changedFiles = [];
 const changedLines = [];
 
 function rewriteSource(file) {
+  if (AGENT_ONLY_FILES.test(file)) return;
   const abs = NodePath.join(root, file);
   const original = NodeFS.readFileSync(abs, "utf8");
   if (original.includes("\u0000")) return; // binary

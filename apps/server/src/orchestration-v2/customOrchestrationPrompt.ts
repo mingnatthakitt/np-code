@@ -82,7 +82,7 @@ export function customOrchestrationInstructions(
     settings.tasks.length === 0
       ? []
       : [
-          "Task kinds. When work is one of these, delegate it with the np-code `delegate_task` tool using exactly the first target listed for it, even on your own provider: these are settings the user asked for, so a native subagent does not count.",
+          "Task kinds. When work is one of these, delegate it with the T3 Code `delegate_task` tool using exactly the first target listed for it, even on your own provider: these are settings the user asked for, so a native subagent does not count.",
           ...settings.tasks.map((task) => {
             const when = oneLine(task.description);
             return `- ${oneLine(task.name)}${when === "" ? "" : ` (${when})`}: ${targets(task, turn, "If this work comes up, tell the user and skip it.")}`;
@@ -111,7 +111,7 @@ function commandPrompt(
     "<t3_code_custom_orchestration>",
     `The user ran /${command.name}, one of their Custom Orchestration review commands.`,
     ...orchestratorNote(settings, turn),
-    "1. Work out what is to be reviewed (without a request below, the current work in this thread). Call the np-code `delegate_task` tool once for each reviewer below, with role `review`, exactly its first target, and the same self-contained brief. Reviewers work independently: tell none of them what another found.",
+    "1. Work out what is to be reviewed (without a request below, the current work in this thread). Call the T3 Code `delegate_task` tool once for each reviewer below, with role `review`, exactly its first target, and the same self-contained brief. Reviewers work independently: tell none of them what another found.",
     ...command.reviewers.map(
       (reviewer) => `- ${targets(reviewer, turn, "Go on without this reviewer.")}`,
     ),
