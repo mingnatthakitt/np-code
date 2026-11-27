@@ -20,15 +20,40 @@ It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kir
 - **Desktop, web, and phone.** One server, and every client shows the same threads.
 - **Remote ready.** Run agents on any machine. Connect over your local network or Tailscale.
 - **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request with one button.
-- **Visual replies.** Turn on **OpenUI** in the web or desktop composer to get answers as [cards, tables, and charts](./docs/user/html-renders.md).
-- **Custom Orchestration.** Choose once which model handles which kind of work, with [fallbacks](./docs/user/subagents.md#custom-orchestration). Not offered in the native mobile app.
 
-## What differs from T3 Code
+## How np-code differs from T3 Code
 
-- np-code has its own name, icons, app identifiers, and `~/.np-code` data directory. It does not read data from a T3 Code install.
-- It does not use T3 Tools' hosted services. There is no hosted web app, sign-in, relay (np-code Connect), push notifications, or Live Activities unless you host that infrastructure yourself.
-- Product telemetry is off unless you point it at your own endpoint. See [usage data](./docs/user/telemetry.md).
-- Internal names are still T3 Code's, to keep upstream updates simple: the `t3` command, `T3CODE_*` settings, and the wording agents read. An agent may call the app "T3 Code".
+np-code is T3 Code with two added features, its own identity, and no T3 hosted services.
+
+### OpenUI: answers you can look at
+
+Turn on **OpenUI** beside the model picker, and your messages are answered with cards, tables, and charts built with [OpenUI](https://github.com/thesysdev/openui). The visuals are display-only. Read about [HTML renders](./docs/user/html-renders.md).
+
+<img src="./.github/readme/openui.png" alt="A thread in np-code answering with a summary card and a bar chart, with the OpenUI toggle turned on" />
+
+The toggle is in the web and desktop apps, not the native mobile app. The sample paper shown is made up.
+
+### Custom Orchestration: the right model for each job
+
+Choose an orchestrator model, give each kind of work its own model, and define review commands where several models check the same work. Each entry takes up to three fallbacks, used when a model is unavailable, at its usage limit, or keeps failing. Read about [Custom Orchestration](./docs/user/subagents.md#custom-orchestration).
+
+<img src="./.github/readme/orchestration.png" alt="np-code's Orchestration settings with an orchestrator model, a Summaries task kind, and a review command" />
+
+The native mobile app doesn't offer Custom Orchestration.
+
+### Side by side
+
+|                                                    | T3 Code              | np-code                          |
+| -------------------------------------------------- | -------------------- | -------------------------------- |
+| OpenUI visual replies                              | No                   | Yes                              |
+| Custom Orchestration                               | No                   | Yes                              |
+| Antigravity listed on the Limits page              | No                   | Yes, by name only                |
+| Installers and store apps                          | Yes                  | None, build from source          |
+| Hosted web app, sign-in, relay, push notifications | Yes                  | None, unless you host them       |
+| Product telemetry                                  | Built-in destination | Off unless you set a destination |
+| Data directory                                     | `~/.t3`              | `~/.np-code`                     |
+
+np-code does not read data from a T3 Code install. Internal names are still T3 Code's, to keep upstream updates simple: the `t3` command, `T3CODE_*` settings, and the wording agents read. An agent may call the app "T3 Code".
 
 ## Run from source
 
