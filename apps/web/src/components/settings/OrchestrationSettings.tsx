@@ -73,7 +73,7 @@ export function OrchestrationSettingsPanel() {
         <p className="px-4 py-3 text-sm text-muted-foreground">
           {connected && environment.serverConfig !== null ? (
             <T>
-              Update T3 Code on <Var>{environment.label}</Var> to use Custom Orchestration.
+              Update np-code on <Var>{environment.label}</Var> to use Custom Orchestration.
             </T>
           ) : (
             <T>Connect an environment to set up Custom Orchestration.</T>

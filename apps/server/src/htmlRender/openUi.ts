@@ -19,7 +19,7 @@ const MAX_PROBLEMS = 10;
 
 const parser = createParser(spec.schema as Parameters<typeof createParser>[0], spec.root);
 
-export const openUiGuide = `OpenUI draws a display-only page of cards, tables, and charts from a short program. Pass the program as openui to html_preview, then to html_render. T3 Code supplies the theme and layout.
+export const openUiGuide = `OpenUI draws a display-only page of cards, tables, and charts from a short program. Pass the program as openui to html_preview, then to html_render. np-code supplies the theme and layout.
 
 Syntax:
 - One statement per line: name = Expression

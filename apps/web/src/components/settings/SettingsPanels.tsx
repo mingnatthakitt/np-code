@@ -2583,10 +2583,16 @@ export function AboutSettingsPanel() {
 
       <SettingsSection id="legal" title={gt("Legal")}>
         <SettingsRow
+          title={gt("Unofficial fork")}
+          description={gt(
+            "np-code is based on the T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
+          )}
+        />
+        <SettingsRow
           {...setting("privacy-policy")}
           description={
             telemetryOff === undefined
-              ? gt("How we handle your data, including the anonymous usage data T3 Code collects.")
+              ? gt("How np-code handles your data.")
               : gt("How we handle your data. {telemetryOff}", { telemetryOff })
           }
           control={
@@ -2601,7 +2607,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt("Notices for dependencies, assets, and optional tools used by T3 Code.")}
+          description={gt("Notices for dependencies, assets, and optional tools used by np-code.")}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}
