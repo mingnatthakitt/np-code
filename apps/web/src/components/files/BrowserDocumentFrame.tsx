@@ -301,7 +301,9 @@ function FileDocument(props: {
 
 /** Keep the initial URL while mounted; re-signing must not reload the page. */
 export function HtmlRenderDocument(props: {
-  readonly src: string;
+  readonly src?: string | undefined;
+  /** A page the app built itself, in place of `src`. */
+  readonly srcDoc?: string | undefined;
   readonly title: string;
   readonly className?: string;
   readonly threadRef?: ScopedThreadRef | undefined;
@@ -313,9 +315,10 @@ export function HtmlRenderDocument(props: {
 }) {
   const theme = useHtmlRenderTheme();
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [src] = useState(
-    () =>
-      `${props.src.split("#", 1)[0]}${htmlRenderThemeFragment(theme)}${props.containScroll ? HTML_RENDER_CONTAIN_SCROLL_FRAGMENT : ""}`,
+  const [src] = useState(() =>
+    props.src === undefined
+      ? undefined
+      : `${props.src.split("#", 1)[0]}${htmlRenderThemeFragment(theme)}${props.containScroll ? HTML_RENDER_CONTAIN_SCROLL_FRAGMENT : ""}`,
   );
   const [loaded, setLoaded] = useState(false);
   const [expandedImage, setExpandedImage] = useState<ExpandedImagePreview | null>(null);
@@ -452,6 +455,7 @@ export function HtmlRenderDocument(props: {
       <iframe
         ref={frameRef}
         src={src}
+        srcDoc={props.srcDoc}
         title={props.title}
         // Never allow-same-origin: the opaque origin keeps the page out of the app's session.
         sandbox="allow-scripts allow-forms"

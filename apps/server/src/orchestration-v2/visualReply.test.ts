@@ -11,8 +11,7 @@ describe("withVisualReplyInstructions", () => {
       "Explain this paper to me",
     );
     expect(text.startsWith("Explain this paper to me\n\n")).toBe(true);
-    expect(text).toContain("openui_guide");
-    expect(text).toContain("html_render");
+    expect(text).toContain("```figure");
   });
 
   it("leaves a message alone when the sender did not ask", () => {

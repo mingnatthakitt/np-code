@@ -1,6 +1,7 @@
 import { m } from "../i18n/messages";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages } from "gt-react";
+import { FIGURE_FENCE_LANGUAGE } from "@t3tools/shared/figure";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { clientHostEnvironmentAtom } from "../state/clientHostEnvironment";
 import { buildFileLinkParentSuffixByPath, fileLinkLabel } from "@t3tools/shared/fileLinks";
@@ -208,6 +209,7 @@ import type { Element as HastElement } from "hast";
 import { matchInlineSkills } from "@t3tools/shared/inlineSkills";
 import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
 import { splitMarkdownBlocks } from "./chat/markdownStreamBlocks";
+import { MarkdownFigureBlock } from "./chat/MarkdownFigureBlock";
 import { MarkdownMermaidCodeBlock } from "./chat/MarkdownMermaidCodeBlock";
 import { MarkdownTable } from "./chat/MarkdownTable";
 import { MarkdownDetails } from "./chat/MarkdownDetails";
@@ -239,6 +241,8 @@ const isAssetNotFoundError = Schema.is(AssetWorkspaceAssetNotFoundError);
 
 interface ChatMarkdownProps {
   renderInsights?: boolean;
+  /** Draws `figure` code blocks as pictures; only for words an agent wrote to this reader. */
+  renderFigures?: boolean;
   /** Compact markdown transforms remove blocks before rendering inside a label. */
   inline?: boolean;
   text: string;
@@ -596,6 +600,7 @@ function useChatMarkdownState(
     headingLevelOffset = 0,
     sourceControlMedia = false,
     sourceControlMediaRepository,
+    renderFigures = false,
   }: ChatMarkdownProps,
   streamingBlocks: ReadonlyArray<string> | null,
 ) {
@@ -1121,6 +1126,7 @@ function useChatMarkdownState(
     resolvedTheme,
     pullRequestsEnabled,
     issuesEnabled,
+    renderFigures,
     skills,
     threadRef,
     updateThreadPullRequestLink,
@@ -1845,9 +1851,15 @@ const CHAT_MARKDOWN_COMPONENTS = {
   },
   pre: function MarkdownPre({ node, children, ...props }) {
     const gt = useGT();
-    const { resolvedTheme, diffThemeName, expandMedia, isStreaming, onRunShellCommand } = use(
-      ChatMarkdownRendererContext,
-    );
+    const {
+      resolvedTheme,
+      diffThemeName,
+      expandMedia,
+      isStreaming,
+      onRunShellCommand,
+      renderFigures,
+      threadRef,
+    } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
     const codeBlock = extractCodeBlock(children);
     if (!codeBlock) {
@@ -1877,6 +1889,19 @@ const CHAT_MARKDOWN_COMPONENTS = {
         </Suspense>
       </RenderErrorBoundary>
     );
+    if (language === FIGURE_FENCE_LANGUAGE && renderFigures) {
+      return (
+        <MarkdownFigureBlock
+          code={codeBlock.code}
+          fenceTitle={fenceTitle}
+          theme={resolvedTheme}
+          isStreaming={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
+          threadRef={threadRef}
+        >
+          {highlightedCode}
+        </MarkdownFigureBlock>
+      );
+    }
     if (language === "mermaid") {
       return (
         <MarkdownMermaidCodeBlock

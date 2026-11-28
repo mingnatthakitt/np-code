@@ -23,15 +23,15 @@ It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kir
 
 ## How np-code differs from T3 Code
 
-np-code is T3 Code with two added features, its own identity, and no T3 hosted services.
+np-code is T3 Code with a few added features, its own identity, and no T3 hosted services.
 
-### OpenUI: answers you can look at
+### Figures: answers you can look at
 
-Turn on **OpenUI** beside the model picker, and your messages are answered with cards, tables, and charts built with [OpenUI](https://github.com/thesysdev/openui). The visuals are display-only. Read about [HTML renders](./docs/user/html-renders.md).
+Turn on **Figures** beside the model picker, and your messages are answered with diagrams, comparisons, and small charts drawn between the paragraphs. Read about [Figures](./docs/user/html-renders.md#figures).
 
-<img src="./.github/readme/openui.png" alt="A thread in np-code answering with a summary card and a bar chart, with the OpenUI toggle turned on" />
+<img src="./.github/readme/figures.png" alt="A thread in np-code explaining a paper with a connected diagram inside the reply, with the Figures toggle turned on" />
 
-The toggle is in the web and desktop apps, not the native mobile app. The sample paper shown is made up.
+The toggle is in the web and desktop apps, not the native mobile app. Agents can also still build visuals with [OpenUI](https://github.com/thesysdev/openui).
 
 ### Custom Orchestration: the right model for each job
 
@@ -45,8 +45,9 @@ The native mobile app doesn't offer Custom Orchestration.
 
 |                                                    | T3 Code              | np-code                          |
 | -------------------------------------------------- | -------------------- | -------------------------------- |
-| OpenUI visual replies                              | No                   | Yes                              |
+| Figures drawn inside replies                       | No                   | Yes                              |
 | Custom Orchestration                               | No                   | Yes                              |
+| OpenUI visuals                                     | No                   | Yes                              |
 | Antigravity listed on the Limits page              | No                   | Yes, by name only                |
 | Installers and store apps                          | Yes                  | None, build from source          |
 | Hosted web app, sign-in, relay, push notifications | Yes                  | None, unless you host them       |

@@ -7,7 +7,7 @@ import { useServerConfigs } from "../../state/entities";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 
-/** Asks for the next messages to be answered visually, with OpenUI. */
+/** Asks for the next messages to be answered with figures drawn in the reply. */
 export function ComposerVisualReplyToggle(props: {
   environmentId: EnvironmentId;
   size: ComposerControlSize;
@@ -20,7 +20,7 @@ export function ComposerVisualReplyToggle(props: {
   if (!supported || props.hidden) return null;
   const description = enabled
     ? gt("Visual answers are on. Click to get text answers.")
-    : gt("Answer visually with OpenUI");
+    : gt("Answer visually with figures");
   return (
     <Tooltip>
       <TooltipTrigger
@@ -30,7 +30,7 @@ export function ComposerVisualReplyToggle(props: {
             className="shrink-0"
             data-composer-fixed-control
             aria-pressed={enabled}
-            aria-label={gt("Visual answers with OpenUI")}
+            aria-label={gt("Visual answers with figures")}
             onClick={() => setEnabled(!enabled)}
           />
         }
@@ -41,8 +41,7 @@ export function ComposerVisualReplyToggle(props: {
           size={props.size}
           className={enabled ? "text-primary" : undefined}
         />
-        {/* A product name, not translated. */}
-        <span className="max-sm:sr-only">OpenUI</span>
+        <span className="max-sm:sr-only">{gt("Figures")}</span>
       </TooltipTrigger>
       <TooltipPopup side="top">{description}</TooltipPopup>
     </Tooltip>

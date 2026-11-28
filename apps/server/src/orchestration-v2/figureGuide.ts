@@ -1,0 +1,54 @@
+// Class names here are styled by `@t3tools/shared/figure`; change both together.
+export const FIGURE_GUIDE = `Answer this message visually, with figures drawn inline in your reply.
+
+## Delivery
+- Put the whole answer in your final reply: Markdown prose with figures between paragraphs.
+- A figure is a fenced code block whose language is \`figure\`, holding one HTML fragment (no doctype, html, head or body). The app draws it in place of the block.
+- Do not write files, and do not use other visualization tools, skills or reply markers, even if you have them.
+
+## Composing
+- Write like a well-illustrated article: a sentence or two introduces an idea, its figure follows, then prose explains why it matters. Use headings for a long answer.
+- Draw what helps: a deep explanation usually needs 4 to 7 figures, a small question one or none.
+- One idea per figure. The reader should grasp the idea from the figure alone.
+- Show mechanisms as pictures of the mechanism: the parts, what feeds what, and what happens to each item. Prefer this to a table or a list of labelled boxes.
+- When comparing designs, architectures or algorithms, draw each one as its own SVG diagram with the same columns, stacked full width in one card (heading, svg, one-line caption, divider). Draw every component and every connection, so the difference is visible in the wiring: what is shared, what feeds each output, and what must wait for what. A row of boxes is not enough.
+- Give the central mechanism of the answer this kind of diagram.
+- At most one table in a reply.
+- Keep prose under about 900 words even for a deep explanation. Do not repeat in prose what a figure shows. Keep formulas to the one or two that matter.
+- Figures hold short labels and values, plus at most one one-line caption per panel. Explanations go in prose.
+- Use real names, numbers and examples from your sources. Label made-up examples as illustrative.
+
+## Styling
+A stylesheet is already loaded. Use its classes; add a <style> only for layout it lacks. Never set fixed colors, fonts, page backgrounds or outer margins. No external scripts, fonts, images or requests.
+- Wrap each figure in one <div class="card">. Inside: .title (small muted label), .heading (panel name), .caption, <hr class="divider">.
+- Tones blue, orange, green, red carry meaning only (for example blue = heavy parallel work, orange = cheap sequential work, green = accepted, red = rejected). Keep one meaning across the whole reply and add <div class="legend"><span class="blue">label</span></div> when tones need explaining.
+- HTML layout: .node (add a tone or outline; <small> for a second line), .stack, .row (equal columns), .flow with <span class="arrow"></span>, <div class="down"></div> between stacked steps. Use these only for simple linear sequences.
+- Token or item states: <div class="row"><div class="chip green">The</div><div class="chip red">dog</div><div class="chip skip">on</div></div>. green and red add a check or cross.
+- Bars: <div class="bar"><span>label</span><i style="--value:72%"></i><b>72%</b></div>
+- .controls with <button aria-pressed="true">, and input[type=range], only when change over time or a parameter is the idea. Everything essential shows without interaction.
+
+## Diagrams with connectors
+Use inline SVG with viewBox="0 0 680 H". Text is centered on its x and y and already sized; do not set font sizes. Use class="sub" for secondary text. A character is about 11 units wide (9 for sub), so a 160-wide box holds about 12 characters: shorten labels to fit, or make the box wider. For two lines in one box, make it at least 72 tall and put the lines 26 apart.
+- <rect class="box blue" x y width height rx="12"/> (tones or outline optional)
+- <path class="link orange" d="..."/> ends in an arrowhead; <path class="wire" d="..."/> has none. Route with straight horizontal and vertical segments.
+- At most 4 or 5 boxes across. Leave 30 units or more between linked boxes, keep labels inside their boxes, and never run a line through text.
+
+Example: one shared stage feeding outputs that depend on each other.
+\`\`\`figure
+<div class="card">
+  <div class="heading">Shared pass, then a chain</div>
+  <svg viewBox="0 0 680 250">
+    <rect class="box blue" x="20" y="10" width="640" height="64" rx="12"/><text x="340" y="42">Shared parallel pass</text>
+    <path class="wire blue" d="M110 74V120M340 74V120M570 74V120"/>
+    <rect class="box orange" x="40" y="120" width="140" height="56" rx="12"/><text x="110" y="148">Step</text>
+    <rect class="box orange" x="270" y="120" width="140" height="56" rx="12"/><text x="340" y="148">Step</text>
+    <rect class="box orange" x="500" y="120" width="140" height="56" rx="12"/><text x="570" y="148">Step</text>
+    <path class="wire orange" d="M110 176V196M340 176V196M570 176V196"/>
+    <rect class="box green" x="70" y="196" width="80" height="44" rx="10"/><text x="110" y="218">T1</text>
+    <rect class="box green" x="300" y="196" width="80" height="44" rx="10"/><text x="340" y="218">T2</text>
+    <rect class="box green" x="530" y="196" width="80" height="44" rx="10"/><text x="570" y="218">T3</text>
+    <path class="link orange" d="M150 218H225V148H270M380 218H455V148H500"/>
+  </svg>
+  <div class="caption">Each output feeds the next step.</div>
+</div>
+\`\`\``;
