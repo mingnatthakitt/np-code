@@ -312,7 +312,7 @@ const serviceRestartCommand = Command.make("restart", projectLocationFlags).pipe
               : status.otherBaseDir !== undefined
                 ? `The np-code service serves ${status.otherBaseDir}, so it was not restarted. Pass \`${BootService.formatBootServiceBaseDirOption(status.otherBaseDir)}\` to restart it.`
                 : status.installed
-                  ? `A np-code service definition was found, but its np-code home could not be determined, so it was not restarted. Check ${status.unitPath}.`
+                  ? `A np-code service definition was found, but its T3 home could not be determined, so it was not restarted. Check ${status.unitPath}.`
                   : "np-code service is not installed.",
         );
       }),

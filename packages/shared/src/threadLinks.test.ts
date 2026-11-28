@@ -293,7 +293,7 @@ describe("thread links", () => {
     ["quote after indented code", "    ```md\n>     ```\n>     <t3-thread://v1/abc>", "> "],
     ["4 spaces after closer", "    ```md\n    a\n    ```\n    <t3-thread://v1/abc>", ""],
     ["4 spaces with U+2028", "    ```\u2028<t3-thread://v1/t1>```", ""],
-    ["hosted link", "    ```\n    https://app.t3.codes/threads/env/thr\n    ```", ""],
+    ["hosted link", "    ```\n    https://app.np-code.invalid/threads/env/thr\n    ```", ""],
   ])(
     "keeps links inside fence-looking indented code blocks literal (%s)",
     (_name, block, prose) => {
@@ -368,10 +368,10 @@ describe("thread links", () => {
       ["- ```bash", "  echo hi", "  ```", "", after],
       ["- ```text", `  ${hidden}`, "", after],
       ["- item", "", "  ```text", `  ${hidden}`, "", after],
-      ["[^note]: - ```text", "      https://app.t3.codes/threads/local/in-code", "", after],
+      ["[^note]: - ```text", "      https://app.np-code.invalid/threads/local/in-code", "", after],
       [
         "[^outer]: [^inner]: - ```text",
-        "          https://app.t3.codes/threads/local/in-code",
+        "          https://app.np-code.invalid/threads/local/in-code",
         "",
         after,
       ],
@@ -509,7 +509,7 @@ describe("hosted thread links", () => {
 
     const literal = ref("local", "task%3A1");
     const literalUrl = hostedThreadLink(literal);
-    expect(literalUrl).toBe("https://app.t3.codes/threads/local/task%253A1");
+    expect(literalUrl).toBe("https://app.np-code.invalid/threads/local/task%253A1");
     expect(threadLinkCandidates(parseThreadLinkHref(literalUrl)!, local)).toEqual([literal]);
     expect(threadLinkRefs(literalUrl, local)).toEqual([literal]);
     expect(relabelThreadLinks(literalUrl, local, titlesIn({ local: { "task:1": "Other" } }))).toBe(
@@ -605,12 +605,12 @@ describe("hosted thread links", () => {
     expect(threadLinkRefs("Open https://app.np-code.invalid/threads/there/t%3A1", local)).toEqual([
       ref("there", "t:1"),
     ]);
-    expect(threadLinkRefs("https://app.t3.codes/threads/local/task.foo", local)).toEqual([
+    expect(threadLinkRefs("https://app.np-code.invalid/threads/local/task.foo", local)).toEqual([
       ref("local", "task.foo"),
     ]);
-    expect(threadLinkRefs("https://app.t3.codes/threads/local/task.foo?prompt=go", local)).toEqual(
-      [],
-    );
+    expect(
+      threadLinkRefs("https://app.np-code.invalid/threads/local/task.foo?prompt=go", local),
+    ).toEqual([]);
   });
 
   it("leaves a hosted link that is part of another link as written", () => {
@@ -640,7 +640,7 @@ describe("hosted thread links", () => {
   });
 
   it("keeps Markdown reference link definitions intact when relabeling", () => {
-    const hosted = "https://app.t3.codes/threads/local/demo";
+    const hosted = "https://app.np-code.invalid/threads/local/demo";
     for (const markdown of [
       `[Review][thread]\n\n[thread]: ${hosted}`,
       `[Review][thread]\n\n[thread]:${hosted}`,
