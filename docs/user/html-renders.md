@@ -12,13 +12,18 @@ Ask an agent for a visual (e.g. "show this as a chart" or "make a collage of the
 
 ## Figures
 
-Turn on **Figures** beside the model picker in the web or desktop composer to have your messages answered with diagrams, comparisons, and small charts drawn between the paragraphs of the reply.
+Turn on **Figures** beside the model picker to have your messages answered with visuals drawn between the paragraphs of the reply. It works in the web, desktop, and iOS apps. For example:
+
+- **Explain something**: "How does a browser load a page?" draws a diagram.
+- **Chart your numbers**: paste monthly figures and ask for the trend.
+- **Plan a trip**: "Three days in Kyoto" lays out each day, with links that open places in Google Maps.
+- **Take something apart**: "Break down the parts of a bicycle" draws it with labels. Tap a part to highlight it and its description.
 
 - The switch stays on, in every thread on that device, until you turn it off. Commands such as `/compact` are sent unchanged.
 - Each figure has a button that shows its code.
-- Figures run sandboxed and cannot load anything from the network.
-- The native mobile app has no switch and shows a figure's code instead of drawing it. The web app in a phone browser draws figures.
-- How good a figure looks depends on the model you pick.
+- Figures run sandboxed and cannot load anything from the network, so they have no photos or map tiles. A link opens only when you tap it.
+- In the iOS app, the switch is hidden while the composer is resting and Figures is off. Tap the message box to show it.
+- How good a figure looks, and how accurate its facts and drawings are, depends on the model you pick.
 
 ## MCP apps
 

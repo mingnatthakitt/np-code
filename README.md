@@ -25,19 +25,19 @@ It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kir
 
 np-code is T3 Code with a few added features, its own identity, and no T3 hosted services.
 
-<img src="./.github/readme/compare.png" alt="Comparison of the earlier OpenUI visuals with np-code Figures, and a table showing how Figures differs from T3 Code and OpenUI: Figures sits between the paragraphs, can draw wired diagrams, blocks network access, and shows code in the native mobile app" />
+<img src="./.github/readme/compare.png" alt="Comparison of the earlier OpenUI visuals with np-code Figures, and a table showing how Figures differs from T3 Code and OpenUI: Figures sits between the paragraphs, draws diagrams, charts, trip plans, and tappable drawings, and blocks network access" />
 
 <sub>The two sample replies answer different questions. The paper in the OpenUI sample is made up.</sub>
 
 ### Figures: answers you can look at
 
-Turn on **Figures** beside the model picker, and your messages are answered with diagrams, comparisons, and small charts drawn between the paragraphs. It works with the agent you already use. Read about [Figures](./docs/user/html-renders.md#figures).
+Turn on **Figures** beside the model picker, and your messages are answered with diagrams, charts, trip plans, and labelled drawings you can tap, drawn between the paragraphs. It works with the agent you already use. Read about [Figures](./docs/user/html-renders.md#figures).
 
 Figures is inspired by OpenAI's intelligent UI in ChatGPT and by [OpenUI](https://github.com/thesysdev/openui) from Thesys. It replaces the OpenUI visuals np-code had before. np-code is not affiliated with OpenAI or Thesys.
 
 <img src="./.github/readme/figures.png" alt="A thread in np-code explaining a paper with a connected diagram inside the reply, with the Figures toggle turned on" />
 
-The toggle is in the web and desktop apps, not the native mobile app.
+Figures works in the web, desktop, and iOS apps. The Android app has the same code but has not been tried.
 
 ### Custom Orchestration: the right model for each job
 
