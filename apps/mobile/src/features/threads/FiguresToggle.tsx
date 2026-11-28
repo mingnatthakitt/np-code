@@ -37,8 +37,8 @@ export function FiguresToggle(props: {
           />
         </View>
       )}
-      label={gt("Figures")}
-      accessibilityLabel={gt("Visual answers with figures")}
+      label={gt("SmartUI")}
+      accessibilityLabel={gt("Visual answers with SmartUI")}
       accessibilityHint={
         enabled
           ? gt("Visual answers are on. Tap to get text answers.")

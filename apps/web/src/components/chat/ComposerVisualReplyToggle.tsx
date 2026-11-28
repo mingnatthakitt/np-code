@@ -30,7 +30,7 @@ export function ComposerVisualReplyToggle(props: {
             className="shrink-0"
             data-composer-fixed-control
             aria-pressed={enabled}
-            aria-label={gt("Visual answers with figures")}
+            aria-label={gt("Visual answers with SmartUI")}
             onClick={() => setEnabled(!enabled)}
           />
         }
@@ -41,7 +41,7 @@ export function ComposerVisualReplyToggle(props: {
           size={props.size}
           className={enabled ? "text-primary" : undefined}
         />
-        <span className="max-sm:sr-only">{gt("Figures")}</span>
+        <span className="max-sm:sr-only">{gt("SmartUI")}</span>
       </TooltipTrigger>
       <TooltipPopup side="top">{description}</TooltipPopup>
     </Tooltip>

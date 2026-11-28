@@ -25,19 +25,19 @@ It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kir
 
 np-code is T3 Code with a few added features, its own identity, and no T3 hosted services.
 
-<img src="./.github/readme/compare.png" alt="Comparison of the earlier OpenUI visuals with np-code Figures, and a table showing how Figures differs from T3 Code and OpenUI: Figures sits between the paragraphs, draws diagrams, charts, trip plans, and tappable drawings, and blocks network access" />
+<img src="./.github/readme/compare.png" alt="Comparison of the earlier OpenUI visuals with np-code SmartUI, and a table showing how SmartUI differs from T3 Code and OpenUI: SmartUI sits between the paragraphs, draws diagrams, charts, trip plans, and tappable drawings, and blocks network access" />
 
 <sub>The two sample replies answer different questions. The paper in the OpenUI sample is made up.</sub>
 
-### Figures: answers you can look at
+### SmartUI: answers you can look at
 
-Turn on **Figures** beside the model picker, and your messages are answered with diagrams, charts, trip plans, and labelled drawings you can tap, drawn between the paragraphs. A reply can also walk you through steps, quiz you, or offer option cards to pick from. It works with the agent you already use. Read about [Figures](./docs/user/html-renders.md#figures).
+Turn on **SmartUI** beside the model picker, and your messages are answered with diagrams, charts, trip plans, and labelled drawings you can tap, drawn between the paragraphs. A reply can also walk you through steps, quiz you, or offer option cards to pick from. It works with the agent you already use. Read about [SmartUI](./docs/user/html-renders.md#smartui).
 
-Figures is inspired by OpenAI's intelligent UI in ChatGPT and by [OpenUI](https://github.com/thesysdev/openui) from Thesys. It replaces the OpenUI visuals np-code had before. np-code is not affiliated with OpenAI or Thesys.
+SmartUI is inspired by OpenAI's intelligent UI in ChatGPT and by [OpenUI](https://github.com/thesysdev/openui) from Thesys. It replaces the OpenUI visuals np-code had before. np-code is not affiliated with OpenAI or Thesys.
 
-<img src="./.github/readme/figures.png" alt="A thread in np-code explaining a paper with a connected diagram inside the reply, with the Figures toggle turned on" />
+<img src="./.github/readme/figures.png" alt="A thread in np-code explaining a paper with a connected diagram inside the reply, with the SmartUI toggle turned on" />
 
-Figures works in the web, desktop, and iOS apps. The Android app has the same code but has not been tried.
+SmartUI works in the web, desktop, and iOS apps. The Android app has the same code but has not been tried.
 
 ### Custom Orchestration: the right model for each job
 
@@ -51,7 +51,7 @@ The native mobile app doesn't offer Custom Orchestration.
 
 |                                                    | T3 Code              | np-code                          |
 | -------------------------------------------------- | -------------------- | -------------------------------- |
-| Figures drawn inside replies                       | No                   | Yes                              |
+| SmartUI figures drawn inside replies               | No                   | Yes                              |
 | Custom Orchestration                               | No                   | Yes                              |
 | Antigravity listed on the Limits page              | No                   | Yes, by name only                |
 | Installers and store apps                          | Yes                  | None, build from source          |

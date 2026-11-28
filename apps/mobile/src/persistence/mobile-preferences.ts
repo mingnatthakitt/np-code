@@ -157,7 +157,7 @@ export interface Preferences {
   readonly codeFontSize?: number | null;
   readonly codeWordBreak?: boolean;
   readonly mathRenderingEnabled?: boolean;
-  /** The composer's Figures toggle: messages ask for answers drawn with figures. */
+  /** The composer's SmartUI toggle: messages ask for answers drawn with figures. */
   readonly figuresEnabled?: boolean;
   /** Unset means on: crash reports are sent unless the user turns them off. */
   readonly crashReportsEnabled?: boolean;

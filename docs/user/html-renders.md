@@ -10,9 +10,9 @@ Ask an agent for a visual (e.g. "show this as a chart" or "make a collage of the
 - **Preview browser**: Before publishing, agents verify their visual with T3 Code's bundled headless Chromium (~120 MB one-time download, shared with [remote browser tabs](./remote-access.md#browser-host-setup)).
 - **Network restrictions**: Previews can load public CDN assets but block private/local-network IPs. If Clash/Mihomo fake-IP DNS causes CDN loads to fail, inline the resource, add the host to `fake-ip-filter`, or switch proxy DNS to `redir-host`.
 
-## Figures
+## SmartUI
 
-Turn on **Figures** beside the model picker to have your messages answered with visuals drawn between the paragraphs of the reply. It works in the web, desktop, and iOS apps. For example:
+Turn on **SmartUI** beside the model picker to have your messages answered with visuals drawn between the paragraphs of the reply. It works in the web, desktop, and iOS apps. For example:
 
 - **Explain something**: "How does a browser load a page?" draws a diagram.
 - **Chart your numbers**: paste monthly figures and ask for the trend.
@@ -23,8 +23,8 @@ Turn on **Figures** beside the model picker to have your messages answered with 
 
 - The switch stays on, in every thread on that device, until you turn it off. Commands such as `/compact` are sent unchanged.
 - Each figure has a button that shows its code.
-- Figures run sandboxed and cannot load anything from the network, so they have no photos or map tiles. A link opens only when you tap it.
-- In the iOS app, the switch is hidden while the composer is resting and Figures is off. Tap the message box to show it.
+- SmartUI figures run sandboxed and cannot load anything from the network, so they have no photos or map tiles. A link opens only when you tap it.
+- In the iOS app, the switch is hidden while the composer is resting and SmartUI is off. Tap the message box to show it.
 - How good a figure looks, and how accurate its facts and drawings are, depends on the model you pick.
 
 ## MCP apps
