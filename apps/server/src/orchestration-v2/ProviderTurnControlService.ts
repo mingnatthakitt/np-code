@@ -23,11 +23,16 @@ import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { customOrchestrationTurn } from "./customOrchestrationModels.ts";
-import { expandCustomOrchestrationCommand } from "./customOrchestrationPrompt.ts";
+import {
+  customOrchestrationInstructions,
+  expandCustomOrchestrationCommand,
+} from "./customOrchestrationPrompt.ts";
+import { isSlashCommandMessage } from "./ContextHandoffDelivery.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as ModelFailures from "./ModelFailures.ts";
+import { isProviderCommand } from "./runOutput.ts";
 import { withVisualReplyInstructions } from "./visualReply.ts";
 
 const yieldToRuntime = Effect.yieldNow.pipe(
@@ -481,6 +486,26 @@ export const layer: Layer.Layer<
                   orchestration.settings,
                   orchestration.turn,
                 );
+          const steeredText = withVisualReplyInstructions(
+            message,
+            withMessageSenderNote(
+              message,
+              projectComposerContextForProvider({
+                text: customCommandText ?? message.text,
+                records: message.context?.records ?? [],
+              }),
+            ),
+            customCommandText !== undefined,
+          );
+          // A turn that started in the mode already has the rules, and a command stays whole.
+          const instructions =
+            orchestration === undefined ||
+            customCommandText !== undefined ||
+            run.modelSelection.orchestration === "custom" ||
+            isSlashCommandMessage(message) ||
+            isProviderCommand(message)
+              ? undefined
+              : customOrchestrationInstructions(orchestration.settings, orchestration.turn);
           yield* loaded.session.value
             .steerTurn({
               threadId: input.threadId,
@@ -493,16 +518,8 @@ export const layer: Layer.Layer<
               ...(appContext.length === 0 ? {} : { appContext }),
               message: {
                 messageId: message.id,
-                text: withVisualReplyInstructions(
-                  message,
-                  withMessageSenderNote(
-                    message,
-                    projectComposerContextForProvider({
-                      text: customCommandText ?? message.text,
-                      records: message.context?.records ?? [],
-                    }),
-                  ),
-                ),
+                text:
+                  instructions === undefined ? steeredText : `${steeredText}\n\n${instructions}`,
                 attachments: message.attachments,
                 createdBy: message.createdBy,
                 creationSource: message.creationSource,

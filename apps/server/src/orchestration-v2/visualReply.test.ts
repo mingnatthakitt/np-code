@@ -14,6 +14,15 @@ describe("withVisualReplyInstructions", () => {
     expect(text).toContain("```figure");
   });
 
+  it("asks for a visual when a typed command was replaced by its prompt", () => {
+    const text = withVisualReplyInstructions(
+      { role: "user", text: "/extreme-review", context },
+      "The review prompt",
+      true,
+    );
+    expect(text).toContain("```figure");
+  });
+
   it("leaves a message alone when the sender did not ask", () => {
     expect(withVisualReplyInstructions({ role: "user", text: "Hi" }, "Hi")).toBe("Hi");
   });

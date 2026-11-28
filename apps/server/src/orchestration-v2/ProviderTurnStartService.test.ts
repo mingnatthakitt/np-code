@@ -499,6 +499,8 @@ function makeLocalCommandHarness(input: {
   readonly scheduledTaskId?: ScheduledTaskId;
   /** The run uses Custom Orchestration, with an `/extreme-review` command in settings. */
   readonly customOrchestration?: boolean;
+  /** The sender asked for SmartUI figures. */
+  readonly visualReply?: boolean;
   /** The thread was delegated by a parent that does or does not use Custom Orchestration. */
   readonly delegatedBy?: "custom" | "plain" | "unreadable";
   readonly logoutFailure?: string;
@@ -602,6 +604,9 @@ function makeLocalCommandHarness(input: {
     role: "user",
     text: input.text,
     attachments: [],
+    ...(input.visualReply
+      ? { context: { version: 1 as const, records: [], visualReply: true } }
+      : {}),
     streaming: false,
     createdBy: input.createdBy ?? "user",
     creationSource: input.createdBy === undefined ? "web" : "mcp",
@@ -2550,6 +2555,28 @@ effectIt.effect.each([
       expect(sent === text).toBe(!routed);
       expect(sent.includes("<t3_code_custom_orchestration>")).toBe(routed);
       expect(sent.includes('"model":"reviewer-model"')).toBe(expanded);
+    }),
+);
+
+effectIt.effect.each([
+  { text: "Think hard", customOrchestration: true, figures: true },
+  // An expanded command is a prompt, so it can be answered with a figure.
+  { text: "/extreme-review", customOrchestration: true, figures: true },
+  { text: "/code-review", customOrchestration: true, figures: false },
+  { text: "/extreme-review", customOrchestration: false, figures: false },
+])(
+  "a turn that asked for SmartUI gets the figure guide unless it is a command: %j",
+  ({ text, customOrchestration, figures }) =>
+    Effect.gen(function* () {
+      const harness = makeLocalCommandHarness({
+        text,
+        customOrchestration,
+        visualReply: true,
+        sideChat: { contextRun: "delivered" },
+      });
+      harness.tryHandlePromptCommand.mockReturnValue(Effect.succeed(false));
+      yield* harness.start;
+      expect(harness.startTurn.mock.calls[0]![0].message.text.includes("```figure")).toBe(figures);
     }),
 );
 
