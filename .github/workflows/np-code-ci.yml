@@ -1,0 +1,50 @@
+name: np-code CI
+
+# np-code's own checks on GitHub-hosted runners. `ci.yml` is T3 Code's: it needs their paid
+# runners and stays unchanged so upstream merges apply cleanly.
+on:
+  pull_request:
+    branches:
+      - np-code
+  push:
+    branches:
+      - np-code
+
+permissions:
+  contents: read
+
+concurrency:
+  group: np-code-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint and typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Vite+
+        uses: ./.github/actions/setup-ci-deps
+
+      # `vp check` type-aware lint reads the Electron types.
+      - name: Ensure Electron runtime is installed
+        run: vp run --filter @t3tools/desktop ensure:electron
+
+      - name: Check i18n catalogs
+        run: vp run i18n:check
+
+      - name: Check format and lint
+        run: vp check
+
+      - name: Typecheck
+        run: vpr typecheck
