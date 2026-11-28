@@ -25,13 +25,13 @@ It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kir
 
 np-code is T3 Code with a few added features, its own identity, and no T3 hosted services.
 
-<img src="./.github/readme/compare.png" alt="Comparison of the earlier OpenUI visuals with np-code SmartUI, and a table showing how SmartUI differs from T3 Code and OpenUI: SmartUI sits between the paragraphs, draws diagrams, charts, dashboards, trip plans, and tappable drawings, and blocks network access" />
+<img src="./.github/readme/compare.png" alt="Comparison of the earlier OpenUI visuals with np-code SmartUI, and a table showing how SmartUI differs from T3 Code and OpenUI: SmartUI sits between the paragraphs, draws diagrams, charts, dashboards, photo lists, trip plans, and tappable drawings, and loads photos from Wikipedia" />
 
 <sub>The two sample replies answer different questions. The paper in the OpenUI sample is made up.</sub>
 
 ### SmartUI: answers you can look at
 
-Turn on **SmartUI** beside the model picker, and your messages are answered with diagrams, charts, dashboards, trip plans, and labelled drawings you can tap, drawn between the paragraphs. A reply can also walk you through steps, quiz you, or offer option cards to pick from. It works with the agent you already use. Read about [SmartUI](./docs/user/html-renders.md#smartui).
+Turn on **SmartUI** beside the model picker, and your messages are answered with diagrams, charts, dashboards, photo lists, trip plans, and labelled drawings you can tap, drawn between the paragraphs. Photos come from Wikipedia and Wikimedia Commons. A reply can also walk you through steps, quiz you, or offer option cards to pick from. It works with the agent you already use. Read about [SmartUI](./docs/user/html-renders.md#smartui).
 
 SmartUI is inspired by OpenAI's intelligent UI in ChatGPT and by [OpenUI](https://github.com/thesysdev/openui) from Thesys. It replaces the OpenUI visuals np-code had before. np-code is not affiliated with OpenAI or Thesys.
 

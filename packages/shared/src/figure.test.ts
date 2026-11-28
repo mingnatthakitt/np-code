@@ -10,6 +10,26 @@ describe("buildFigureDocument", () => {
     expect(policy).toBeLessThan(page.indexOf("example.com/pixel.png"));
   });
 
+  it("opens the network only for Wikipedia summaries and Wikimedia images", () => {
+    const page = buildFigureDocument("<p>hi</p>");
+    const policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(page)?.[1];
+    const remote = policy
+      ?.split("; ")
+      .flatMap((directive) =>
+        directive
+          .split(" ")
+          .flatMap((source) =>
+            source.startsWith("https:") ? [`${directive.split(" ")[0]} ${source}`] : [],
+          ),
+      );
+    expect(remote).toEqual([
+      "img-src https://thumb.wikimedia.org",
+      "img-src https://upload.wikimedia.org",
+      "connect-src https://en.wikipedia.org/api/rest_v1/page/summary/",
+    ]);
+    expect(page).toContain('<meta name="referrer" content="no-referrer">');
+  });
+
   it("paints the given theme before the frame has been messaged", () => {
     const page = buildFigureDocument("<p>hi</p>", {
       appearance: "light",

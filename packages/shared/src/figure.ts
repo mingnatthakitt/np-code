@@ -5,6 +5,7 @@ export const FIGURE_FENCE_LANGUAGE = "figure";
 
 const REPLY_MESSAGE_TYPE = "t3-figure-reply";
 const REPLY_MAX_LENGTH = 2000;
+const PHOTO_LOOKUP_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/";
 
 // The class names here are the ones the model is told to use in `figureGuide.ts` on the server.
 const FIGURE_CSS = `
@@ -20,14 +21,14 @@ html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 4%,var(--backgr
 .node{display:grid;place-content:center;gap:2px;min-width:0;padding:12px;text-align:center;font-weight:600;background:var(--fill);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
 .node small{font-size:12.5px;font-weight:400;color:var(--muted-foreground)}
 .node.outline{background:transparent}
-.node:is(.blue,.orange,.green,.red){background:color-mix(in srgb,var(--tone) 9%,var(--surface));border-color:color-mix(in srgb,var(--tone) 55%,transparent);border-inline-start:3px solid var(--tone)}
+.node:is(.blue,.orange,.green,.red){background:color-mix(in srgb,var(--tone) 9%,var(--surface));border-color:var(--tone)}
 .stack{display:grid;gap:8px}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:stretch}
 .flow{display:flex;align-items:center;gap:6px}.flow>.node{flex:1}
 .arrow,.down{flex:none;text-align:center;color:var(--muted-foreground)}
 .arrow::before{content:"\\2192"}.down::before{content:"\\2193"}
 .chip{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;padding:10px 4px;text-align:center;background:var(--fill);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
-.chip:is(.blue,.orange,.green,.red){background:color-mix(in srgb,var(--tone) 9%,var(--surface));border-color:color-mix(in srgb,var(--tone) 55%,transparent);border-top:3px solid var(--tone)}
+.chip:is(.blue,.orange,.green,.red){background:color-mix(in srgb,var(--tone) 9%,var(--surface));border-color:var(--tone)}
 .chip:is(.green,.red)::before{display:grid;place-items:center;width:14px;height:14px;font-size:9px;font-weight:700;color:var(--background);background:var(--tone);border-radius:4px}
 .chip.green::before{content:"\\2713"}.chip.red::before{content:"\\2715"}
 .chip.skip{background:transparent;border:1px dashed var(--line);color:var(--muted-foreground)}
@@ -55,11 +56,20 @@ a{color:var(--info)}
 .timeline>*{position:relative;display:grid;gap:3px;min-width:0}
 .timeline>*::before{content:"";position:absolute;inset-inline-start:-23px;top:4px;width:9px;height:9px;border-radius:3px;background:var(--tone,var(--info))}
 .timeline .caption{font:11.5px var(--font-mono,monospace)}
+.list{display:grid}
+.list>.item{padding:16px 0;border-top:1px solid var(--line)}.list>.item:first-child{padding-top:4px;border-top:0}
+.item,.timeline>.item{display:flex;align-items:flex-start;gap:16px}
+.item>div{display:grid;flex:1;gap:5px;min-width:0;overflow-wrap:anywhere}
+.item>.photo{flex:none}.photo{display:block}
+img[data-wiki]{display:block;width:120px;aspect-ratio:1;object-fit:cover;color:transparent;background:var(--fill);border:1px solid var(--line);border-radius:8px}
+.note{font-size:13px;color:color-mix(in srgb,var(--tone,var(--muted-foreground)) 80%,var(--foreground))}
+.tags a{color:var(--muted-foreground);text-decoration:none}
+.credit{margin-top:8px;font:10.5px var(--font-mono,monospace);color:var(--muted-foreground);text-align:end}
 [data-part]{cursor:pointer}
-.detail{padding:7px 10px;font-size:13px;border:1px solid transparent;border-inline-start-width:3px;border-radius:8px}
-.detail.on{background:var(--fill);border-color:var(--line);border-inline-start-color:var(--tone,var(--primary))}
+.detail{padding:7px 10px;font-size:13px;border:1px solid transparent;border-radius:8px}
+.detail.on{background:var(--fill);border-color:var(--tone,var(--primary))}
 .choices{display:grid;gap:6px}
-.choices>:is(label,button){display:flex;gap:10px;align-items:center;width:100%;padding:11px 14px;font-size:14px;text-align:start;background:transparent;border:1px solid var(--line);border-inline-start-width:3px;border-radius:8px;cursor:pointer}
+.choices>:is(label,button){display:flex;gap:10px;align-items:center;width:100%;padding:11px 14px;font-size:14px;text-align:start;background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .choices>label:has(:checked){background:color-mix(in srgb,var(--primary) 9%,var(--surface));border-color:var(--primary)}
 .choices input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--primary)}
 .choices span{display:grid;gap:2px;min-width:0}
@@ -108,6 +118,7 @@ svg.spark{height:28px;margin-top:4px;overflow:visible}
 svg.spark .series{stroke-width:2;vector-effect:non-scaling-stroke}
 @media (max-width:520px){
 .panel{flex-basis:100%}.stat:last-child:nth-child(odd){grid-column:1/-1}
+.item,.timeline>.item{gap:12px}img[data-wiki]{width:76px}
 svg .box{stroke-width:2}svg :is(.wire,.link){stroke-width:2.5}svg .series{stroke-width:3}
 svg:is(.chart,.drawing){font-size:26px}svg:is(.chart,.drawing) .sub{font-size:23px}
 .row:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -125,9 +136,15 @@ const ARROW_MARKERS = ["", "blue", "orange", "green", "red"]
   )
   .join("");
 
-// Replies can carry text a model copied from elsewhere, so a figure loads nothing from the network.
-const FIGURE_CONTENT_SECURITY_POLICY =
-  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'";
+// Replies can carry text a model copied from elsewhere, so a figure may only read Wikipedia page
+// summaries and show Wikimedia images. Widening this lets figure code send data to other hosts.
+const FIGURE_CONTENT_SECURITY_POLICY = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://thumb.wikimedia.org https://upload.wikimedia.org; connect-src ${PHOTO_LOOKUP_URL}; font-src data:; form-action 'none'; base-uri 'none'`;
+
+// A model cannot know image addresses, so it names a Wikipedia article and gets that article's lead
+// photo. Only Commons files are shown: other Wikipedia images, such as logos, are not freely licensed.
+// SVG files are logos, flags and maps, not photos. A photo links to its Commons file page, which
+// names the author and licence.
+const PHOTOS_SCRIPT = `<script>(function(){var pages={},credited=false;function load(title){return pages[title]||(pages[title]=fetch("${PHOTO_LOOKUP_URL}"+encodeURIComponent(title),{credentials:"omit"}).then(function(response){return response.ok?response.json():null;}));}document.querySelectorAll("img").forEach(function(img){var title=(img.getAttribute("data-wiki")||"").trim().replace(/ /g,"_");if(!title){if((img.getAttribute("src")||"").indexOf("data:")!==0)img.remove();return;}img.removeAttribute("src");img.removeAttribute("srcset");load(title).then(function(page){var source=page&&page.type==="standard"&&page.thumbnail&&page.thumbnail.source;var path=source&&source.split("?")[0].split("/wikipedia/commons/")[1],file=path&&path.replace("thumb/","").split("/")[2];if(!file||file.toLowerCase().endsWith(".svg"))return img.remove();var link=document.createElement("a");link.className="photo";link.href="https://commons.wikimedia.org/wiki/File:"+file;link.title=page.title+" \\u00b7 Wikimedia Commons";img.replaceWith(link);link.append(img);img.onerror=function(){link.remove();};img.onload=function(){if(credited)return;credited=true;var credit=document.createElement("div");credit.className="credit";credit.textContent="Wikimedia Commons";document.body.append(credit);};img.src=source;}).catch(function(){img.remove();});});})();</script>`;
 
 // Tapping anything tagged with a part highlights that part's drawing, label and detail together.
 const SELECT_PARTS_SCRIPT = `<script>addEventListener("click",function(e){var hit=e.target.closest&&e.target.closest("[data-part]");if(!hit)return;var id=hit.getAttribute("data-part"),off=hit.classList.contains("on");(hit.closest(".card")||document.body).querySelectorAll("[data-part]").forEach(function(el){var on=!off&&el.getAttribute("data-part")===id;el.classList.toggle("on",on);if(el.tagName==="BUTTON")el.setAttribute("aria-pressed",on);});});</script>`;
@@ -162,7 +179,7 @@ export function readFigureReply(message: unknown): string | null {
 /** The full page for one figure fragment, themed and height-reporting like an `html_render` page. */
 export function buildFigureDocument(fragment: string, theme?: HtmlRenderTheme): string {
   return injectHtmlRenderBootstrap(
-    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${SELECT_PARTS_SCRIPT}${STEPS_SCRIPT}${REPLY_SCRIPT}${FIT_LABELS_SCRIPT}</body></html>`,
+    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${SELECT_PARTS_SCRIPT}${PHOTOS_SCRIPT}${STEPS_SCRIPT}${REPLY_SCRIPT}${FIT_LABELS_SCRIPT}</body></html>`,
     theme,
   );
 }

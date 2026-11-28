@@ -17,14 +17,17 @@ Turn on **SmartUI** beside the model picker to have your messages answered with 
 - **Explain something**: "How does a browser load a page?" draws a diagram.
 - **Chart your numbers**: paste monthly figures and ask for the trend.
 - **Build a dashboard**: paste your metrics, or point the agent at a file, and ask for a dashboard with headline numbers, trends, and breakdowns. It is a snapshot and does not update by itself.
-- **Plan a trip**: "Three days in Kyoto" lays out each day, with links that open places in Google Maps.
+- **Plan a trip**: "Three days in Kyoto" lays out each day, with photos of places and links that open them in Google Maps.
+- **Compare places or programs**: "Find me funded summer research programs" makes a list with a photo beside each one.
 - **Take something apart**: "Break down the parts of a bicycle" draws it with labels. Tap a part to highlight it and its description.
 - **Learn step by step**: "Walk me through how a min-heap works" makes steps you can page through. Ask for flashcards or a quiz to test yourself.
 - **Choose what's next**: ask for options, such as "Offer me three exercises to pick from". Choosing one writes your answer in the message box. Nothing is sent until you send it.
 
 - The switch stays on, in every thread on that device, until you turn it off. Commands such as `/compact` are sent unchanged.
 - Each figure has a button that shows its code.
-- SmartUI figures run sandboxed and cannot load anything from the network, so they have no photos or map tiles. A link opens only when you tap it.
+- Photos come from Wikipedia and Wikimedia Commons. Tap one to see its author and license. Anything without a freely licensed photo there, such as most restaurants, is listed without one.
+- Showing a photo tells Wikimedia which article was looked up, along with your network address.
+- SmartUI figures run sandboxed and show no map tiles. A link opens only when you tap it.
 - In the iOS app, the switch is hidden while the composer is resting and SmartUI is off. Tap the message box to show it.
 - How good a figure looks, and how accurate its facts and drawings are, depends on the model you pick.
 

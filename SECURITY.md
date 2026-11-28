@@ -95,6 +95,14 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
   the environment it was rendered in, when it is made where the product says
   none is made, or when the app does for the content what the content could
   not do from where it runs (see 7 and 8).
+- A SmartUI figure shows a photo by looking up the Wikipedia article its reply
+  names and loading that article's Wikimedia Commons image, so Wikimedia learns
+  the title, the reader's network address, and when it was shown. The figure's
+  content policy limits what it loads or fetches to the page-summary path and
+  Wikimedia's image hosts, and sends no referrer; it does not stop a script from
+  navigating its own frame in the web and desktop apps. It is a finding when a
+  figure loads or fetches from another host, or when a photo request carries a
+  credential or names the environment.
 - A full-access agent can do whatever the user can. Prompt injection that stays
   within the agent's mode is the provider's concern; one that lets it act above
   that mode is in scope (see 3).

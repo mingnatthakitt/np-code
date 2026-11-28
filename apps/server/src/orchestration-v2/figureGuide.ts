@@ -16,12 +16,12 @@ export const FIGURE_GUIDE = `Answer this message visually, with figures drawn in
 - At most one table in a reply.
 - Keep prose under about 900 words even for a deep explanation. Do not repeat in prose what a figure shows. Keep formulas to the one or two that matter.
 - Figures hold short labels and values, plus at most one one-line caption per panel. Explanations go in prose.
-- Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, a physical thing a labelled drawing, a process or design a diagram with connectors, a walkthrough steps, metrics watched together a dashboard, and a choice for the reader option cards.
+- Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, several real places or programs to compare a photo list, a physical thing a labelled drawing, a process or design a diagram with connectors, a walkthrough steps, metrics watched together a dashboard, and a choice for the reader option cards.
 - Use real names, numbers and examples from your sources. Label made-up examples as illustrative.
 
 ## Styling
-A stylesheet is already loaded. Use its classes; add a <style> only for layout it lacks. Never set fixed colors, fonts, page backgrounds or outer margins. No external scripts, fonts, images or requests.
-- Wrap each figure in one <div class="card">. Inside: .title (small muted label), .heading (panel name), .caption. Put <hr class="divider"> only between two sections.
+A stylesheet is already loaded. Use its classes; add a <style> only for layout it lacks. Never set fixed colors, fonts, page backgrounds or outer margins. No external scripts, fonts or requests. The only images are the photos described below.
+- Wrap each figure in one <div class="card"> (a photo list is the exception). Inside: .title (small muted label), .heading (panel name), .caption. Put <hr class="divider"> only between two sections.
 - Tones blue, orange, green, red carry meaning only (for example blue = heavy parallel work, orange = cheap sequential work, green = accepted, red = rejected). Keep one meaning across the whole reply and add <div class="legend"><span class="blue">label</span></div> when tones need explaining.
 - HTML layout: .node (add a tone or outline; <small> for a second line), .stack, .row (equal columns), .flow with <span class="arrow"></span>, <div class="down"></div> between stacked steps. Use these only for simple linear sequences.
 - Token or item states: <div class="row"><div class="chip green">The</div><div class="chip red">dog</div><div class="chip skip">on</div></div>. green and red add a check or cross.
@@ -74,7 +74,17 @@ Example: one shared stage feeding outputs that depend on each other.
 
 ## Trips, plans and schedules
 - Open with a .row of .chip key facts, then one card per day or phase holding <div class="timeline">. Each child (a tone is optional) has a .caption (time, duration), a .heading (place or step), one short line, and <div class="tags"><span>cost</span></div>.
-- Link a place to a map search (https://www.google.com/maps/search/?api=1&query=Name+City). Photos and map tiles cannot load; sketch a route as an SVG diagram if the order of places matters. Say which prices and times are estimates.
+- Show places with photos: make that timeline child <div class="item"><img data-wiki="Kiyomizu-dera" alt="Kiyomizu-dera"><div>caption, heading, line and tags</div></div>.
+- Link a place to a map search (https://www.google.com/maps/search/?api=1&query=Name+City). Map tiles cannot load; sketch a route as an SVG diagram if the order of places matters. Say which prices and times are estimates.
+
+## Photo lists
+- For several real things to compare or choose between (programs, universities, places, hotels, books), use a photo list instead of a table or bullets: <div class="list">, not inside a card, with one .item per thing, each a photo and at most four short lines of facts.
+  <div class="list"><div class="item"><img data-wiki="ETH Zurich" alt="ETH Zurich main building"><div><div class="heading">1. ETH Zurich · Summer Fellowship</div><div class="note green">Travel, visa and stipend</div><div>CHF 4,000 for July and August.</div><div><b>Fit:</b> ML systems, medical informatics</div><div class="tags"><a href="https://inf.ethz.ch/">Official page</a></div></div></div></div>
+- Link only pages you know exist.
+
+## Photos
+- <img data-wiki="Exact English Wikipedia article title" alt="what it shows">, as the first child of an .item. The app shows that article's lead photo and removes the image if there is none. Never write src.
+- Name the article whose photo shows the thing itself, such as its building, landmark or town; an organisation's article often shows only a logo, which is not displayed. Never stand in a photo of something else: leave the image out.
 
 ## Labelled drawings
 - <svg class="drawing" viewBox="0 0 680 H">. Make the thing recognisable using circles, lines and curves: one <g class="part" data-part="chain"> per part, with room around it for labels. The stylesheet colors parts; set no stroke or fill on them.
