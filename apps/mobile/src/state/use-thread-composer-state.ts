@@ -82,6 +82,7 @@ import {
 } from "../features/threads/pending-thread-feed";
 import { threadAllowsProviderSwitch } from "./thread-provider-switching";
 import { appAtomRegistry } from "./atom-registry";
+import { withFigureRequest } from "./figures";
 import { pendingThreadCreationMessage } from "./pending-thread-creation";
 import type { SideChatMessage } from "../features/threads/useStartSideChat";
 import {
@@ -743,7 +744,9 @@ export function useThreadComposerState(input: {
                   sideChatCommand.prompt,
                   prepared.attachments.length > 0,
                 ),
-                uploadedComposerContext(draft.context, attachments, prepared.attachments),
+                withFigureRequest(
+                  uploadedComposerContext(draft.context, attachments, prepared.attachments),
+                ),
               ),
               attachments: prepared.attachments,
               titleSeed: deriveThreadTitleSeed({ text: sideChatCommand.prompt, attachments }, m),
@@ -909,7 +912,7 @@ export function useThreadComposerState(input: {
       commandId: CommandId.make(metadata.commandId),
       text,
       attachments,
-      context: draft.context,
+      context: withFigureRequest(draft.context),
       modelSelection,
       runtimeMode: draft.runtimeMode ?? thread.runtimeMode,
       interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,

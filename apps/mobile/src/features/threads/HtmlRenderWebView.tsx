@@ -30,7 +30,7 @@ export function htmlRenderRowHeight(frameHeight: number) {
   return ACTION_ROW_HEIGHT + frameHeight + ROW_BOTTOM_MARGIN;
 }
 
-function useHtmlRenderTheme() {
+export function useHtmlRenderTheme() {
   const { themeId, themeAppearance, themeVariables, systemColorsActive } =
     useAppearancePreferences();
   return mobileHtmlRenderTheme({
@@ -42,7 +42,7 @@ function useHtmlRenderTheme() {
   });
 }
 
-function postTheme(view: WebView<object> | null, theme: HtmlRenderTheme) {
+export function postTheme(view: WebView<object> | null, theme: HtmlRenderTheme) {
   view?.injectJavaScript(
     `window.postMessage(${JSON.stringify(htmlRenderThemeMessage(theme))}, "*"); true;`,
   );

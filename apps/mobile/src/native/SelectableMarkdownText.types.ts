@@ -96,6 +96,8 @@ export interface SelectableMarkdownTextProps {
     readonly checked: boolean;
     readonly text: string;
   }) => void;
+  /** Draws ```figure fences. A reply still streaming holds a place for each unfinished one. */
+  readonly figures?: "streaming" | "complete";
   readonly marginTop?: number;
   readonly marginBottom?: number;
   readonly writingDirection?: "ltr" | "rtl";

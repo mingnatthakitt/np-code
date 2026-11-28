@@ -68,7 +68,7 @@ const FIT_LABELS_SCRIPT = `<script>addEventListener("DOMContentLoaded",function(
 /** The full page for one figure fragment, themed and height-reporting like an `html_render` page. */
 export function buildFigureDocument(fragment: string, theme?: HtmlRenderTheme): string {
   return injectHtmlRenderBootstrap(
-    `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${FIT_LABELS_SCRIPT}</body></html>`,
+    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${FIT_LABELS_SCRIPT}</body></html>`,
     theme,
   );
 }

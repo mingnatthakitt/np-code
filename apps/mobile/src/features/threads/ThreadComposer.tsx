@@ -59,6 +59,7 @@ import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
+import { FiguresToggle } from "./FiguresToggle";
 import { ComposerAttachmentButton } from "./ComposerAttachmentButton";
 import {
   ComposerAttachmentStrip,
@@ -703,6 +704,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     </View>
   );
 
+  const figuresControl =
+    props.serverConfig?.environment.capabilities.visualReplies === true &&
+    compactEditor.isExpanded &&
+    queuedEdit === null ? (
+      <FiguresToggle size={usesLargeControls ? "large" : "regular"} />
+    ) : null;
+
   const compactBeforeSend =
     props.compactBeforeSend && !showResumeAction && queuedEdit === null
       ? props.compactBeforeSend
@@ -1042,6 +1050,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   entering={compactEditor.toolbarControlsEntering}
                 >
                   {compactControl}
+                  {figuresControl}
                   {modelControl}
                 </Animated.View>
                 <ComposerDictationStartAction

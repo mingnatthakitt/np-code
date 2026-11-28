@@ -1,3 +1,5 @@
+import { FIGURE_FENCE_LANGUAGE } from "@t3tools/shared/figure";
+
 import { resolveHighlightLanguage } from "../lib/highlightLanguage";
 
 // Fences enriched-markdown colours itself: cpp/highlight/CodeBlockLanguages.cpp entries with a default grammar.
@@ -38,6 +40,7 @@ export function fencedCodeMarkdown(code: string, language: string): string {
 }
 
 type CodeFenceRenderer =
+  | { readonly kind: "figure" }
   | { readonly kind: "mermaid" }
   | { readonly kind: "math" }
   | { readonly kind: "highlight"; readonly language: string }
@@ -45,6 +48,7 @@ type CodeFenceRenderer =
 
 /** Mermaid and math fences first: highlights knows `mermaid` too, and would claim it as code. */
 export function codeFenceRenderer(fence: string, mathRenderingEnabled: boolean): CodeFenceRenderer {
+  if (fence === FIGURE_FENCE_LANGUAGE) return { kind: "figure" };
   if (fence === "mermaid") return { kind: "mermaid" };
   if (fence === "math" && mathRenderingEnabled) return { kind: "math" };
   const name = fence.toLowerCase();

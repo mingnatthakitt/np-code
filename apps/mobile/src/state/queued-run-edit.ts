@@ -190,7 +190,14 @@ export function resolveQueuedEditPayload(input: {
     input.draftAttachments,
     input.uploaded,
   );
-  if (rebound === undefined) return { attachments, context: undefined };
+  // The toggle that asked for figures belongs to the original send.
+  const visualReply = input.edit.context?.visualReply;
+  if (rebound === undefined) {
+    return {
+      attachments,
+      context: visualReply ? { version: 1, records: [], visualReply } : undefined,
+    };
+  }
   const liveIds = new Set(
     attachments.flatMap((attachment) =>
       "id" in attachment && attachment.id ? [attachment.id] : [],
@@ -201,6 +208,10 @@ export function resolveQueuedEditPayload(input: {
   );
   return {
     attachments,
-    context: records.length > 0 ? { version: 1, records } : undefined,
+    context: visualReply
+      ? { version: 1, records, visualReply }
+      : records.length > 0
+        ? { version: 1, records }
+        : undefined,
   };
 }

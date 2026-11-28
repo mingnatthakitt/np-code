@@ -29,6 +29,7 @@ import { HighlightedCodeBlock } from "./HighlightedCodeBlock";
 import { MermaidCodeBlock } from "./MermaidCodeBlock";
 import type { SelectableMarkdownTextProps } from "./SelectableMarkdownText.types";
 
+import { FigureCodeBlock } from "../features/threads/FigureCodeBlock";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { Menu } from "../components/ui/Menu";
 import { useEnrichedLinkVariants } from "./useEnrichedLinkVariants";
@@ -192,8 +193,18 @@ function codeBlockElement(
   scheme: HighlightScheme,
   accessibilityLabels: AccessibilityLabels,
   selectionMenuConfig: TextSelectionMenuConfig,
+  figures: SelectableMarkdownTextProps["figures"],
 ): ReactElement | undefined {
   const renderer = codeFenceRenderer(block.language, mathRenderingEnabled);
+  if (renderer.kind === "figure") {
+    return figures ? (
+      <FigureCodeBlock
+        code={block.code}
+        pending={figures === "streaming" && !block.isComplete}
+        textStyle={textStyle}
+      />
+    ) : undefined;
+  }
   if (renderer.kind === "mermaid") {
     return block.isComplete ? (
       <MermaidCodeBlock code={block.code} textStyle={textStyle} />
@@ -431,6 +442,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
         themeAppearance,
         accessibilityLabels,
         selectionMenuConfig,
+        props.figures,
       ),
   };
   const resolveNativeImageSource = useRetryingImageSource(resolveImageSource);
