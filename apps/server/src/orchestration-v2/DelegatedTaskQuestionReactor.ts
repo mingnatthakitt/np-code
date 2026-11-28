@@ -20,6 +20,7 @@ import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { forkParked } from "../serverActivation.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import * as ThreadManagementService from "./ThreadManagementService.ts";
 
 export class DelegatedTaskQuestionReactor extends Context.Service<
   DelegatedTaskQuestionReactor,
@@ -32,6 +33,7 @@ export class DelegatedTaskQuestionReactor extends Context.Service<
 const make = Effect.gen(function* () {
   const engine = yield* Orchestrator.OrchestratorV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
+  const threads = yield* ThreadManagementService.ThreadManagementService;
 
   const wakeParent = Effect.fnUntraced(function* (
     task: OrchestrationV2Subagent,
@@ -50,7 +52,8 @@ const make = Effect.gen(function* () {
       parent.modelSelection.orchestration === "custom"
         ? "Ask the user, then answer it with action respond. Answer it yourself only if the user has told you this thread may run unattended."
         : "Answer it with action respond when the answer follows from the task or the user's instructions; otherwise ask the user, then answer it.";
-    yield* engine.dispatch({
+    // Through thread management, so a Custom Orchestration parent wakes on its orchestrator.
+    yield* threads.dispatch({
       type: "message.dispatch",
       commandId: CommandId.make(`server:delegated-task-question:${key}`),
       threadId: task.threadId,
