@@ -20,7 +20,11 @@ import {
 import { type UnifiedSettings } from "@t3tools/contracts/settings";
 import { getComposerPromptInjectionState, getComposerProviderState } from "./composerProviderState";
 import { resolveComposerProviderSelection } from "../ChatView.logic";
-import { composerOrchestrator, useOrchestrationNow } from "../../customOrchestration";
+import {
+  composerOrchestrator,
+  composerUsesCustomOrchestration,
+  useOrchestrationNow,
+} from "../../customOrchestration";
 import { useMessages } from "gt-react";
 
 const NO_PROVIDER_MODELS: ServerProvider["models"] = [];
@@ -72,7 +76,11 @@ export function useComposerProviderModel(
     (draftProvider ? draftModelState.modelSelectionByProvider[draftProvider] : undefined) ??
     threadModelSelection ??
     projectModelSelection;
-  const customOrchestration = pickedSelection?.orchestration === "custom";
+  const customOrchestration = composerUsesCustomOrchestration({
+    picked: pickedSelection,
+    thread: threadModelSelection,
+    settings,
+  });
   const resolvedSelection = resolveComposerProviderSelection({
     entries: providerInstanceEntries,
     candidateInstanceIds: [draftProvider, ...candidateInstanceIds],
