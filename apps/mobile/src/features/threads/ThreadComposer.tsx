@@ -705,10 +705,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   );
 
   const figuresControl =
-    props.serverConfig?.environment.capabilities.visualReplies === true &&
-    compactEditor.isExpanded &&
-    queuedEdit === null ? (
-      <FiguresToggle size={usesLargeControls ? "large" : "regular"} />
+    props.serverConfig?.environment.capabilities.visualReplies === true && queuedEdit === null ? (
+      <FiguresToggle
+        size={usesLargeControls ? "large" : "regular"}
+        showWhenOff={isExpanded || compactEditor.isExpanded}
+      />
     ) : null;
 
   const compactBeforeSend =
