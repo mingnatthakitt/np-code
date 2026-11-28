@@ -45,7 +45,7 @@ import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
-import { isTerminalRunStatus } from "./ThreadManagementService.ts";
+import * as ThreadManagementService from "./ThreadManagementService.ts";
 import {
   combinePullRequestWatchWakes,
   evaluatePullRequestWatch,
@@ -245,6 +245,7 @@ export class PullRequestWatchReactor extends Context.Service<
 /** @public */
 export const make = Effect.gen(function* () {
   const engine = yield* Orchestrator.OrchestratorV2;
+  const threads = yield* ThreadManagementService.ThreadManagementService;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
   const pullRequests = yield* PullRequestService.PullRequestService;
   const random = yield* SecureRandom.SecureRandom;
@@ -343,7 +344,7 @@ export const make = Effect.gen(function* () {
     endedWatch?: ThreadPullRequestWatch,
   ) {
     const uuid = yield* random.uuidV4();
-    yield* engine.dispatch({
+    yield* threads.dispatch({
       type: "thread.pull-request-watch.sync",
       commandId: CommandId.make(`server:pr-watch:${target.thread.id}:${uuid}`),
       threadId: target.thread.id,
@@ -495,7 +496,7 @@ export const make = Effect.gen(function* () {
   ) {
     const [first, ...rest] = items;
     const uuid = yield* random.uuidV4();
-    yield* engine.dispatch({
+    yield* threads.dispatch({
       type: "thread.pull-request-watch.sync",
       commandId: CommandId.make(`server:pr-watch:${first.target.thread.id}:${uuid}`),
       threadId: first.target.thread.id,
@@ -922,7 +923,10 @@ export const make = Effect.gen(function* () {
         if (event.type === "run.updated") {
           // A run can stop before its command reports that it ended.
           const commands = agentEnds.get(event.threadId);
-          if (commands === undefined || !isTerminalRunStatus(event.payload.status)) {
+          if (
+            commands === undefined ||
+            !ThreadManagementService.isTerminalRunStatus(event.payload.status)
+          ) {
             return Effect.void;
           }
           for (const id of commands.keys()) if (!finished.has(id)) commands.delete(id);

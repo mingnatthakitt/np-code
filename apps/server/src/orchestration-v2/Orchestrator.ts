@@ -4376,6 +4376,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 : wake.notification.source,
           },
           attachments: [],
+          ...(wake.modelSelection === undefined ? {} : { modelSelection: wake.modelSelection }),
           dispatchMode: { type: "queue_after_active" },
           createdBy: "agent",
           creationSource: "server",
@@ -11595,6 +11596,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           text: wake.text,
           notification: wake.notification,
           attachments: [],
+          ...(wake.modelSelection === undefined ? {} : { modelSelection: wake.modelSelection }),
           dispatchMode: { type: "queue_after_active" },
           createdBy: "agent",
           creationSource: "server",
@@ -11762,7 +11764,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           !resolveProjectProviderInstanceEnabled(
             settings,
             thread.projectId,
-            thread.providerInstanceId,
+            command.modelSelection?.instanceId ?? thread.providerInstanceId,
           )
         ) {
           return yield* new OrchestratorDispatchError({
@@ -12007,6 +12009,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           messageId: MessageId.make(`async-answer:${command.requestId}`),
           text: replies.join("\n\n"),
           attachments: Object.values(command.attachmentsByQuestionId ?? {}).flat(),
+          // An answer that joins a running turn stays on that turn's model.
+          ...(command.modelSelection === undefined || dispatchMode.type === "steer_active"
+            ? {}
+            : { modelSelection: command.modelSelection }),
           createdBy: "user" as const,
           creationSource: "server" as const,
           dispatchMode,

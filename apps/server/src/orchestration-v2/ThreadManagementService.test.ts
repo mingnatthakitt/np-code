@@ -5,6 +5,10 @@ import {
   MessageId,
   type OrchestrationV2Command,
   type OrchestrationV2Run,
+  type OrchestrationV2ServerCommand,
+  NodeId,
+  RuntimeRequestId,
+  TurnItemId,
   type OrchestrationV2ProviderThread,
   ProviderThreadId,
   ProviderDriverKind,
@@ -348,6 +352,42 @@ it.effect.each([
     missing: true,
     expected: "unchanged",
   },
+  {
+    label: "the recovered model, on a pull request watch wake",
+    configured: true,
+    via: "pull-request-watch",
+    stored: "fallback-model",
+    expected: "configured-model",
+  },
+  {
+    label: "the recovered model, on a link card wake",
+    configured: true,
+    via: "link-card",
+    stored: "fallback-model",
+    expected: "configured-model",
+  },
+  {
+    label: "the recovered model, on an answer to a question asked without waiting",
+    configured: true,
+    via: "question-answer",
+    stored: "fallback-model",
+    expected: "configured-model",
+  },
+  {
+    label: "no model of its own, on an answer given while a turn runs",
+    configured: true,
+    via: "question-answer",
+    stored: "fallback-model",
+    queued: { held: false },
+    expected: "unchanged",
+  },
+  {
+    label: "no model the client chose, on an answer outside the mode",
+    configured: true,
+    via: "question-answer",
+    clientNamed: true,
+    expected: "unchanged",
+  },
 ])("a Custom Orchestration send reaches the orchestrator as $label", (row) => {
   const orchestrator = {
     instanceId: ProviderInstanceId.make("claudeAgent"),
@@ -446,7 +486,13 @@ it.effect.each([
           } as unknown as OrchestrationV2ThreadProjection),
         dispatch: (command) =>
           Effect.sync(() => {
-            received.push("modelSelection" in command ? command.modelSelection : undefined);
+            received.push(
+              "wake" in command
+                ? command.wake?.modelSelection
+                : "modelSelection" in command
+                  ? command.modelSelection
+                  : undefined,
+            );
             return { sequence: 1, storedEvents: [] } as never;
           }),
       }),
@@ -495,43 +541,76 @@ it.effect.each([
     Layer.provideMerge(layerReceiptsTest),
   );
 
+  const commandId = CommandId.make("command:custom-orchestration");
+  // What the client last saw, since replaced in settings.
+  const clientSelection = {
+    instanceId: ProviderInstanceId.make("codex"),
+    model: "stale",
+    orchestration: "custom" as const,
+  };
+  const wake = {
+    messageId: MessageId.make("message:custom-orchestration"),
+    text: "Something happened",
+    notification: {
+      source: { kind: "background_task" as const },
+      outcome: "updated" as const,
+      summary: "Something happened",
+    },
+  };
+  const command: OrchestrationV2ServerCommand =
+    row.via === "pull-request-watch"
+      ? {
+          type: "thread.pull-request-watch.sync",
+          commandId,
+          threadId,
+          host: "github.com",
+          repository: "acme/app",
+          number: 1,
+          startedAt: "2026-01-01T00:00:00.000Z",
+          watch: null,
+          wake,
+        }
+      : row.via === "link-card"
+        ? {
+            type: "link_request.record",
+            commandId,
+            threadId,
+            runId: RunId.make("run:custom-orchestration"),
+            nodeId: NodeId.make("node:custom-orchestration"),
+            turnItemId: TurnItemId.make("item:custom-orchestration"),
+            reason: "Read the logs there",
+            linkStatus: "linked",
+            wake,
+          }
+        : row.via === "question-answer"
+          ? {
+              type: "runtime-request.respond",
+              commandId,
+              threadId,
+              requestId: RuntimeRequestId.make("request:custom-orchestration"),
+              answers: { question: "Yes" },
+              ...(row.clientNamed ? { modelSelection: clientSelection } : {}),
+            }
+          : {
+              type: "message.dispatch",
+              commandId,
+              threadId,
+              messageId: wake.messageId,
+              text: "Think hard",
+              attachments: [],
+              ...(row.unnamed ? {} : { modelSelection: clientSelection }),
+              ...(row.resumes
+                ? { usageLimitContinuationOfRunId: RunId.make("run:custom-orchestration") }
+                : {}),
+              ...(row.buffered ? { notification: wake.notification } : {}),
+              dispatchMode: { type: "queue_after_active" },
+              createdBy: row.unnamed ? "agent" : "user",
+              creationSource: row.buffered ? "provider" : row.unnamed ? "server" : "web",
+            };
+
   return Effect.gen(function* () {
     const threads = yield* ThreadManagementService.ThreadManagementService;
-    const sent = yield* Effect.exit(
-      threads.dispatch({
-        type: "message.dispatch",
-        commandId: CommandId.make("command:custom-orchestration"),
-        threadId,
-        messageId: MessageId.make("message:custom-orchestration"),
-        text: "Think hard",
-        attachments: [],
-        // What the client last saw, since replaced in settings.
-        ...(row.unnamed
-          ? {}
-          : {
-              modelSelection: {
-                instanceId: ProviderInstanceId.make("codex"),
-                model: "stale",
-                orchestration: "custom" as const,
-              },
-            }),
-        ...(row.resumes
-          ? { usageLimitContinuationOfRunId: RunId.make("run:custom-orchestration") }
-          : {}),
-        ...(row.buffered
-          ? {
-              notification: {
-                source: { kind: "background_task" as const },
-                outcome: "updated" as const,
-                summary: "Background activity updated",
-              },
-            }
-          : {}),
-        dispatchMode: { type: "queue_after_active" },
-        createdBy: row.unnamed ? "agent" : "user",
-        creationSource: row.buffered ? "provider" : row.unnamed ? "server" : "web",
-      }),
-    );
+    const sent = yield* Effect.exit(threads.dispatch(command));
 
     expect(sent._tag).toBe(row.expected === null ? "Failure" : "Success");
     if (row.refusal !== undefined) expect(String(sent)).toContain(row.refusal);

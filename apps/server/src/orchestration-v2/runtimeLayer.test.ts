@@ -388,6 +388,24 @@ const layerLegacyImportTest = Layer.merge(RuntimeLayer.layer, layerProjectionRep
   Layer.provide(layerPlatformTest),
 );
 
+/** Thread management that notes one thread's wakes, then lets the orchestrator run them. */
+const layerWakeRecordingThreads = (threadId: ThreadId, wakes: Array<string>) =>
+  Layer.unwrap(
+    Orchestrator.OrchestratorV2.pipe(
+      Effect.map((orchestrator) =>
+        Layer.mock(ThreadManagementService.ThreadManagementService)({
+          dispatch: (command) =>
+            Effect.suspend(() => {
+              if (command.type === "thread.pull-request-watch.sync" && command.wake) {
+                if (command.threadId === threadId) wakes.push(command.wake.notification.summary);
+              }
+              return orchestrator.dispatch(command);
+            }),
+        }),
+      ),
+    ),
+  );
+
 const layerScheduledTasksTest = ScheduledTaskService.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
@@ -2627,6 +2645,100 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
           )).map((effect) => effect.request.type),
           ["provider-turn.start"],
         );
+      }),
+  );
+
+  it.effect.each(["pull request watch", "link card", "question answer"] as const)(
+    "starts a %s wake on the model the command carries",
+    (carrier) =>
+      Effect.gen(function* () {
+        const orchestrator = yield* Orchestrator.OrchestratorV2;
+        const threadId = ThreadId.make(`runtime-wake-model:${carrier}`);
+        yield* orchestrator.dispatch({
+          type: "thread.create",
+          createdBy: "user",
+          creationSource: "web",
+          commandId: CommandId.make(`wake-model-create:${carrier}`),
+          threadId,
+          projectId: ProjectId.make("wake-model-project"),
+          title: "Wake model",
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: null,
+          worktreePath: process.cwd(),
+        });
+        const commandId = CommandId.make(`wake-model:${carrier}`);
+        const carried = { ...modelSelection, model: "carried-model" };
+        const messageId = MessageId.make(`wake-model-message:${carrier}`);
+        const wake = {
+          messageId,
+          text: "Something happened",
+          notification: {
+            source: { kind: "monitor" as const },
+            outcome: "updated" as const,
+            summary: "Something happened",
+          },
+          modelSelection: carried,
+        };
+        if (carrier === "pull request watch") {
+          const key = { host: "github.com", repository: "acme/app", number: 1 };
+          yield* orchestrator.dispatch({
+            type: "thread.pull-request.watch",
+            commandId: CommandId.make("wake-model-watch"),
+            threadId,
+            ...key,
+            watching: true,
+            link: { url: "https://github.com/acme/app/pull/1", source: "agent" },
+          });
+          const watch = (yield* orchestrator.getThreadShell(threadId))!.pullRequests![0]!.watch!;
+          yield* orchestrator.dispatch({
+            type: "thread.pull-request-watch.sync",
+            commandId,
+            threadId,
+            ...key,
+            startedAt: watch.startedAt,
+            watch,
+            wake,
+          });
+        } else if (carrier === "link card") {
+          yield* orchestrator.dispatch({
+            type: "message.dispatch",
+            commandId: CommandId.make("wake-model-ask"),
+            threadId,
+            messageId: MessageId.make("wake-model-ask"),
+            text: "Ask for a link",
+            attachments: [],
+            dispatchMode: { type: "start_immediately" },
+            createdBy: "user",
+            creationSource: "web",
+          });
+          const run = (yield* orchestrator.getThreadProjection(threadId)).runs[0]!;
+          yield* orchestrator.dispatch({
+            type: "link_request.record",
+            commandId,
+            threadId,
+            runId: run.id,
+            nodeId: run.rootNodeId!,
+            turnItemId: TurnItemId.make("wake-model-card"),
+            reason: "Needed for the work",
+            linkStatus: "linked",
+            wake,
+          });
+        } else {
+          const { requestId } = yield* seedPendingQuestion(threadId, null, { type: "message" });
+          yield* orchestrator.dispatch({
+            type: "runtime-request.respond",
+            commandId,
+            threadId,
+            requestId,
+            answers: { color: "Blue", sizes: ["Small"] },
+            modelSelection: carried,
+          });
+        }
+        const { messages, runs } = yield* orchestrator.getThreadProjection(threadId);
+        const woken = runs.find((run) => run.id === messages.at(-1)?.runId);
+        assert.equal(woken?.modelSelection.model, "carried-model");
       }),
   );
 
@@ -5325,9 +5437,13 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         orchestrator.getThreadShell(threadId),
         (thread) => thread?.pullRequests?.[0]?.watch !== undefined,
       );
-      const reactor = yield* PullRequestWatchReactor.make.pipe(Effect.provide(host));
+      const routed: Array<string> = [];
+      const reactor = yield* PullRequestWatchReactor.make.pipe(
+        Effect.provide(Layer.merge(host, layerWakeRecordingThreads(threadId, routed))),
+      );
       yield* reactor.sweep;
       assert.deepEqual(yield* summaries, ["#16: closed, stopped watching"]);
+      assert.deepEqual(routed, ["#16: closed, stopped watching"]);
       assert.isFalse(yield* watching);
 
       // Reopening does not restart the watch; the agent was told to watch again.
@@ -5899,10 +6015,14 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           }),
         );
 
-        const reactor = yield* PullRequestWatchReactor.make.pipe(Effect.provide(host));
+        const routed: Array<string> = [];
+        const reactor = yield* PullRequestWatchReactor.make.pipe(
+          Effect.provide(Layer.merge(host, layerWakeRecordingThreads(threadId, routed))),
+        );
         yield* reactor.sweep;
         status = "failure";
         yield* reactor.sweep;
+        assert.lengthOf(routed, 1);
         const { messages } = yield* orchestrator.getThreadRecords(threadId, ["messages"]);
         const wakes = messages.filter((message) => message.notification !== undefined);
         const stamps = wakes.map(({ notification }) =>
