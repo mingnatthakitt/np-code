@@ -203,11 +203,17 @@ vi.mock("../native/SelectableMarkdownText", () => ({
     markdown: string;
     onLinkPress(href: string): void;
     renderImage?: MarkdownImageRenderer;
+    figures?: "streaming" | "complete";
+    onFigureReply?: (text: string) => void;
   }) => {
     const embeds = [...props.markdown.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)];
     return createElement(
       "div",
       null,
+      createElement("button", {
+        "data-figures": props.figures,
+        onClick: () => props.onFigureReply?.("Option A"),
+      }),
       createElement("button", { onClick: () => props.onLinkPress("target.ts") }, props.markdown),
       embeds.map(([, alt, href], index) =>
         createElement(
@@ -1424,6 +1430,54 @@ describe("inline file previews", () => {
 });
 
 describe("ThreadFeed previews", () => {
+  it("draws figures in a message the agent sent, and takes their replies", async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const onFigureReply = vi.fn();
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    try {
+      await act(async () =>
+        root.render(
+          createElement(ThreadFeed, {
+            environmentId: EnvironmentId.make("environment-1"),
+            threadId: ThreadId.make("thread-1"),
+            detailRef: null,
+            threadTitle: "figures",
+            workspaceRoot: "/repo",
+            feed: [
+              {
+                type: "sent-message",
+                id: "sent-1",
+                createdAt: "2026-10-20T00:00:00.000Z",
+                runId: null,
+                text: "```figure\n{}\n```",
+              },
+            ],
+            onFigureReply,
+            queuedMessages: [],
+            dispatchingMessageId: null,
+            onEditPendingMessage: null,
+            contentPresentation: { kind: "ready" },
+            latestRun: null,
+            activeWorkStartedAt: null,
+            listRef: { current: null },
+            freeze: { value: false } as Parameters<typeof ThreadFeed>[0]["freeze"],
+            contentInsetEndAdjustment: { value: 0 } as Parameters<
+              typeof ThreadFeed
+            >[0]["contentInsetEndAdjustment"],
+            anchorMessageId: null,
+            keyboardOffset: 0,
+          }),
+        ),
+      );
+      const block = container.querySelector<HTMLButtonElement>('[data-figures="complete"]');
+      await act(async () => block!.click());
+      expect(onFigureReply).toHaveBeenCalledWith("Option A");
+    } finally {
+      await act(async () => root.unmount());
+    }
+  });
+
   it("opens a tapped workspace image on its own gallery page, in message order", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const threadId = ThreadId.make("thread-1");
