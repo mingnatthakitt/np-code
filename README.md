@@ -97,7 +97,7 @@ np-code needs one agent that is installed and signed in. For example, install [C
 
 ### Use your phone
 
-On the same Wi‑Fi, turn on **Settings → Sharing & access → Network access** in the desktop app, create a pairing link, and open it in your phone's browser. Away from home, use [Tailscale](./docs/user/remote-access.md#tailscale-https). To use the native phone app, [build it from this repository](./apps/mobile/README.md).
+On the same Wi‑Fi, turn on **Settings → Sharing & access → Network access** in the desktop app, create a pairing link, and open it in your phone's browser. The [iPhone guide](./docs/user/iphone.md) covers the Home Screen icon and using np-code away from home. To use the native phone app, [build it from this repository](./apps/mobile/README.md).
 
 ## Documentation
 
