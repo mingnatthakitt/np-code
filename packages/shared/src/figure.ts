@@ -36,6 +36,14 @@ html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 9%,var(--backgr
 button,select{font:inherit;font-size:12.5px;padding:5px 12px;color:var(--foreground);background:var(--fill);border:1px solid var(--line);border-radius:999px;cursor:pointer}
 button[aria-pressed="true"]{color:var(--background);background:var(--foreground)}
 input[type="range"]{width:100%;accent-color:var(--info)}
+a{color:var(--info)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags>*{padding:2px 9px;font-size:12px;background:var(--fill);border-radius:999px}
+.timeline{display:grid;gap:14px;padding-inline-start:18px;border-inline-start:2px solid var(--line)}
+.timeline>*{position:relative;display:grid;gap:3px;min-width:0}
+.timeline>*::before{content:"";position:absolute;inset-inline-start:-24px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--tone,var(--info))}
+[data-part]{cursor:pointer}
+.detail{padding:7px 10px;font-size:13px;border:1px solid transparent;border-radius:8px}
+.detail.on{background:var(--fill);border-color:var(--tone,var(--info))}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 8px;text-align:start;border-bottom:1px solid var(--line)}
 svg{display:block;width:100%;height:auto;fill:var(--foreground);font-size:19px;font-weight:600;text-anchor:middle;dominant-baseline:central}
@@ -49,6 +57,26 @@ svg .link.blue{marker-end:url(#figure-arrow-blue)}svg .link.orange{marker-end:ur
 svg .link.green{marker-end:url(#figure-arrow-green)}svg .link.red{marker-end:url(#figure-arrow-red)}
 svg.figure-defs{position:absolute;width:0;height:0}
 .figure-defs path{fill:none;stroke:var(--tone,color-mix(in srgb,var(--foreground) 45%,var(--background)));stroke-width:2.5}
+svg text.start{text-anchor:start}svg text.end{text-anchor:end}
+svg :is(.grid,.axis,.leader){fill:none;stroke:var(--line);stroke-width:1.5}
+svg :is(.axis,.leader){stroke:var(--muted-foreground)}
+svg .series{fill:none;stroke:var(--tone,var(--info));stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+svg .area{fill:color-mix(in srgb,var(--tone,var(--info)) 18%,transparent);stroke:none}
+svg .dot{fill:var(--tone,var(--info));stroke:var(--surface);stroke-width:2}
+svg .part{fill:none;stroke:var(--tone,color-mix(in srgb,var(--foreground) 55%,var(--background)));stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+svg .part.on,svg .part.on :not(text){color:var(--tone,var(--info));stroke:var(--tone,var(--info))}
+svg .part text{stroke:none;fill:var(--foreground)}
+svg .leader.on{stroke:var(--tone,var(--info));stroke-width:3}
+svg text.on{fill:var(--tone,var(--info))}
+svg:is(.chart,.drawing){overflow:visible}
+@media (max-width:520px){
+svg:is(.chart,.drawing){font-size:26px}svg:is(.chart,.drawing) .sub{font-size:23px}
+.row:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+.row:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow:has(>.node~.node~.node~.node){flex-direction:column;align-items:stretch}
+.flow:has(>.node~.node~.node~.node)>.node{flex:none}
+.flow:has(>.node~.node~.node~.node)>.arrow::before{content:"\\2193"}
+}
 `;
 
 const ARROW_MARKERS = ["", "blue", "orange", "green", "red"]
@@ -62,13 +90,16 @@ const ARROW_MARKERS = ["", "blue", "orange", "green", "red"]
 const FIGURE_CONTENT_SECURITY_POLICY =
   "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'";
 
+// Tapping anything tagged with a part highlights that part's drawing, label and detail together.
+const SELECT_PARTS_SCRIPT = `<script>addEventListener("click",function(e){var hit=e.target.closest&&e.target.closest("[data-part]");if(!hit)return;var id=hit.getAttribute("data-part"),off=hit.classList.contains("on");(hit.closest(".card")||document.body).querySelectorAll("[data-part]").forEach(function(el){var on=!off&&el.getAttribute("data-part")===id;el.classList.toggle("on",on);if(el.tagName==="BUTTON")el.setAttribute("aria-pressed",on);});});</script>`;
+
 // A model cannot measure text, so a label wider than the box around it shrinks to fit.
-const FIT_LABELS_SCRIPT = `<script>addEventListener("DOMContentLoaded",function(){document.fonts.ready.then(function(){document.querySelectorAll("svg").forEach(function(svg){var boxes=Array.from(svg.querySelectorAll("rect"),function(r){return r.getBBox();});svg.querySelectorAll("text").forEach(function(text){var t=text.getBBox(),x=t.x+t.width/2,y=t.y+t.height/2,room=Infinity;boxes.forEach(function(b){if(x>b.x&&x<b.x+b.width&&y>b.y&&y<b.y+b.height)room=Math.min(room,b.width-12);});if(room>0&&t.width>room)text.style.fontSize=parseFloat(getComputedStyle(text).fontSize)*room/t.width+"px";});});});});</script>`;
+const FIT_LABELS_SCRIPT = `<script>addEventListener("DOMContentLoaded",function(){document.fonts.ready.then(function(){document.querySelectorAll("svg").forEach(function(svg){var boxes=Array.from(svg.querySelectorAll("rect.box"),function(r){return r.getBBox();});svg.querySelectorAll("text").forEach(function(text){var t=text.getBBox(),x=t.x+t.width/2,y=t.y+t.height/2,room=Infinity;boxes.forEach(function(b){if(x>b.x&&x<b.x+b.width&&y>b.y&&y<b.y+b.height)room=Math.min(room,b.width-12);});if(room>0&&t.width>room)text.style.fontSize=parseFloat(getComputedStyle(text).fontSize)*room/t.width+"px";});});});});</script>`;
 
 /** The full page for one figure fragment, themed and height-reporting like an `html_render` page. */
 export function buildFigureDocument(fragment: string, theme?: HtmlRenderTheme): string {
   return injectHtmlRenderBootstrap(
-    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${FIT_LABELS_SCRIPT}</body></html>`,
+    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${SELECT_PARTS_SCRIPT}${FIT_LABELS_SCRIPT}</body></html>`,
     theme,
   );
 }

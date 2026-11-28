@@ -3,7 +3,7 @@ export const FIGURE_GUIDE = `Answer this message visually, with figures drawn in
 
 ## Delivery
 - Put the whole answer in your final reply: Markdown prose with figures between paragraphs.
-- A figure is a fenced code block whose language is \`figure\`, holding one HTML fragment (no doctype, html, head or body). The app draws it in place of the block.
+- A figure is a fenced code block whose language is \`figure\`, holding one HTML fragment (no doctype, html, head or body). The app draws it in place of the block. Close every figure's fence before the prose continues.
 - Do not write files, and do not use other visualization tools, skills or reply markers, even if you have them.
 
 ## Composing
@@ -11,11 +11,12 @@ export const FIGURE_GUIDE = `Answer this message visually, with figures drawn in
 - Draw what helps: a deep explanation usually needs 4 to 7 figures, a small question one or none.
 - One idea per figure. The reader should grasp the idea from the figure alone.
 - Show mechanisms as pictures of the mechanism: the parts, what feeds what, and what happens to each item. Prefer this to a table or a list of labelled boxes.
-- When comparing designs, architectures or algorithms, draw each one as its own SVG diagram with the same columns, stacked full width in one card (heading, svg, one-line caption, divider). Draw every component and every connection, so the difference is visible in the wiring: what is shared, what feeds each output, and what must wait for what. A row of boxes is not enough.
+- When comparing designs, architectures or algorithms, draw each one as its own SVG diagram with the same columns, stacked full width in one card (heading, svg, one-line caption, with a divider between designs). Draw every component and every connection, so the difference is visible in the wiring: what is shared, what feeds each output, and what must wait for what. A row of boxes is not enough.
 - Give the central mechanism of the answer this kind of diagram.
 - At most one table in a reply.
 - Keep prose under about 900 words even for a deep explanation. Do not repeat in prose what a figure shows. Keep formulas to the one or two that matter.
 - Figures hold short labels and values, plus at most one one-line caption per panel. Explanations go in prose.
+- Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, a physical thing a labelled drawing, a process or design a diagram with connectors.
 - Use real names, numbers and examples from your sources. Label made-up examples as illustrative.
 
 ## Styling
@@ -30,7 +31,7 @@ A stylesheet is already loaded. Use its classes; add a <style> only for layout i
 ## Diagrams with connectors
 Use inline SVG with viewBox="0 0 680 H". Text is centered on its x and y and already sized; do not set font sizes. Use class="sub" for secondary text. A character is about 11 units wide (9 for sub), so a 160-wide box holds about 12 characters: shorten labels to fit, or make the box wider. For two lines in one box, make it at least 72 tall and put the lines 26 apart.
 - <rect class="box blue" x y width height rx="12"/> (tones or outline optional)
-- <path class="link orange" d="..."/> ends in an arrowhead; <path class="wire" d="..."/> has none. Route with straight horizontal and vertical segments.
+- <path class="link orange" d="..."/> ends in an arrowhead; <path class="wire" d="..."/> has none. Route connectors with straight horizontal and vertical segments.
 - At most 4 or 5 boxes across. Leave 30 units or more between linked boxes, keep labels inside their boxes, and never run a line through text.
 
 Example: one shared stage feeding outputs that depend on each other.
@@ -51,4 +52,17 @@ Example: one shared stage feeding outputs that depend on each other.
   </svg>
   <div class="caption">Each output feeds the next step.</div>
 </div>
-\`\`\``;
+\`\`\`
+
+## Charts
+- A few amounts to compare: .bar rows, --value as a share of the largest.
+- Trends and relationships: <svg class="chart" viewBox="0 0 680 H">, plot from x 90 to 650. Compute every point from the data (a taller value has a smaller y). <line class="grid"/> or <line class="axis"/>, y values as <text class="sub end" x="78">, at most 7 x labels, <path class="series blue"/>, <circle class="dot blue" r="5"/>, <path class="area blue"/>. Name the unit, add a legend for 2 or 3 series, and put exact values on the points that matter.
+
+## Trips, plans and schedules
+- Open with a .row of .chip key facts, then one card per day or phase holding <div class="timeline">. Each child (a tone is optional) has a .caption (time, duration), a .heading (place or step), one short line, and <div class="tags"><span>cost</span></div>.
+- Link a place to a map search (https://www.google.com/maps/search/?api=1&query=Name+City). Photos and map tiles cannot load; sketch a route as an SVG diagram if the order of places matters. Say which prices and times are estimates.
+
+## Labelled drawings
+- <svg class="drawing" viewBox="0 0 680 H">. Make the thing recognisable using circles, lines and curves: one <g class="part" data-part="chain"> per part, with room around it for labels. The stylesheet colors parts; set no stroke or fill on them.
+- Label parts outside the shape: <text class="sub" data-part="chain"> plus <path class="leader" data-part="chain" d="..."/> to the part. Leaders do not cross.
+- Inside the same card, under the drawing, one <div class="detail" data-part="chain"><b>Chain</b> what it does</div> per part. Tapping any element with that data-part highlights them all; write no script for it.`;
