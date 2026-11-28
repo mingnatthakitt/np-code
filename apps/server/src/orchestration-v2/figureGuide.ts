@@ -21,7 +21,7 @@ export const FIGURE_GUIDE = `Answer this message visually, with figures drawn in
 
 ## Styling
 A stylesheet is already loaded. Use its classes; add a <style> only for layout it lacks. Never set fixed colors, fonts, page backgrounds or outer margins. No external scripts, fonts, images or requests.
-- Wrap each figure in one <div class="card">. Inside: .title (small muted label), .heading (panel name), .caption, <hr class="divider">.
+- Wrap each figure in one <div class="card">. Inside: .title (small muted label), .heading (panel name), .caption. Put <hr class="divider"> only between two sections.
 - Tones blue, orange, green, red carry meaning only (for example blue = heavy parallel work, orange = cheap sequential work, green = accepted, red = rejected). Keep one meaning across the whole reply and add <div class="legend"><span class="blue">label</span></div> when tones need explaining.
 - HTML layout: .node (add a tone or outline; <small> for a second line), .stack, .row (equal columns), .flow with <span class="arrow"></span>, <div class="down"></div> between stacked steps. Use these only for simple linear sequences.
 - Token or item states: <div class="row"><div class="chip green">The</div><div class="chip red">dog</div><div class="chip skip">on</div></div>. green and red add a check or cross.

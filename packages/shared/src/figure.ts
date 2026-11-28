@@ -11,7 +11,7 @@ html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 9%,var(--backgr
 .title{font-size:13px;color:var(--muted-foreground)}
 .heading{font-size:14px;font-weight:600}
 .caption{font-size:12.5px;color:var(--muted-foreground)}
-.divider{width:100%;margin:4px 0;border:0;border-top:1px solid var(--line)}
+.divider{width:100%;margin:4px 0;border:0;border-top:1px solid var(--line)}.divider:last-child{display:none}
 .blue{--tone:var(--info)}.orange{--tone:var(--warning)}.green{--tone:var(--success)}.red{--tone:var(--destructive)}
 .node{display:grid;place-content:center;gap:2px;min-width:0;padding:14px 12px;text-align:center;font-weight:600;background:var(--fill);border:1px solid transparent;border-radius:var(--radius);overflow-wrap:anywhere}
 .node small{font-size:12.5px;font-weight:400;color:var(--muted-foreground)}
@@ -69,6 +69,7 @@ svg .part text{stroke:none;fill:var(--foreground)}
 svg .leader.on{stroke:var(--tone,var(--info));stroke-width:3}
 svg text.on{fill:var(--tone,var(--info))}
 svg:is(.chart,.drawing){overflow:visible}
+svg.drawing text{paint-order:stroke;stroke:var(--surface);stroke-width:7;stroke-linejoin:round}
 @media (max-width:520px){
 svg:is(.chart,.drawing){font-size:26px}svg:is(.chart,.drawing) .sub{font-size:23px}
 .row:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -93,8 +94,9 @@ const FIGURE_CONTENT_SECURITY_POLICY =
 // Tapping anything tagged with a part highlights that part's drawing, label and detail together.
 const SELECT_PARTS_SCRIPT = `<script>addEventListener("click",function(e){var hit=e.target.closest&&e.target.closest("[data-part]");if(!hit)return;var id=hit.getAttribute("data-part"),off=hit.classList.contains("on");(hit.closest(".card")||document.body).querySelectorAll("[data-part]").forEach(function(el){var on=!off&&el.getAttribute("data-part")===id;el.classList.toggle("on",on);if(el.tagName==="BUTTON")el.setAttribute("aria-pressed",on);});});</script>`;
 
-// A model cannot measure text, so a label wider than the box around it shrinks to fit.
-const FIT_LABELS_SCRIPT = `<script>addEventListener("DOMContentLoaded",function(){document.fonts.ready.then(function(){document.querySelectorAll("svg").forEach(function(svg){var boxes=Array.from(svg.querySelectorAll("rect.box"),function(r){return r.getBBox();});svg.querySelectorAll("text").forEach(function(text){var t=text.getBBox(),x=t.x+t.width/2,y=t.y+t.height/2,room=Infinity;boxes.forEach(function(b){if(x>b.x&&x<b.x+b.width&&y>b.y&&y<b.y+b.height)room=Math.min(room,b.width-12);});if(room>0&&t.width>room)text.style.fontSize=parseFloat(getComputedStyle(text).fontSize)*room/t.width+"px";});});});});</script>`;
+// A model cannot measure text: a drawing's labels move above its lines, and a label wider than the
+// box around it shrinks to fit.
+const FIT_LABELS_SCRIPT = `<script>addEventListener("DOMContentLoaded",function(){document.fonts.ready.then(function(){document.querySelectorAll("svg").forEach(function(svg){if(svg.classList.contains("drawing"))svg.querySelectorAll(":scope>text").forEach(function(text){svg.appendChild(text);});var boxes=Array.from(svg.querySelectorAll("rect.box"),function(r){return r.getBBox();});svg.querySelectorAll("text").forEach(function(text){var t=text.getBBox(),x=t.x+t.width/2,y=t.y+t.height/2,room=Infinity;boxes.forEach(function(b){if(x>b.x&&x<b.x+b.width&&y>b.y&&y<b.y+b.height)room=Math.min(room,b.width-12);});if(room>0&&t.width>room)text.style.fontSize=parseFloat(getComputedStyle(text).fontSize)*room/t.width+"px";});});});});</script>`;
 
 /** The full page for one figure fragment, themed and height-reporting like an `html_render` page. */
 export function buildFigureDocument(fragment: string, theme?: HtmlRenderTheme): string {
