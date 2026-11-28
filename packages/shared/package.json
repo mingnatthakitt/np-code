@@ -175,6 +175,10 @@
       "types": "./src/figure.ts",
       "import": "./src/figure.ts"
     },
+    "./figureReply": {
+      "types": "./src/figureReply.ts",
+      "import": "./src/figureReply.ts"
+    },
     "./htmlRender": {
       "types": "./src/htmlRender.ts",
       "import": "./src/htmlRender.ts"

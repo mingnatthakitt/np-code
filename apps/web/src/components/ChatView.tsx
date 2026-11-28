@@ -130,6 +130,7 @@ import {
   scopeThreadRef,
 } from "@t3tools/client-runtime/environment";
 import { formatModelSlugName, resolveSelectableModel } from "@t3tools/shared/model";
+import { figureReplyToAppend } from "@t3tools/shared/figureReply";
 import { projectScriptCwd, resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { orchestrationV2WorktreePending } from "@t3tools/shared/orchestrationV2ThreadError";
@@ -2020,14 +2021,15 @@ export default function ChatView(props: ChatViewProps) {
     if (!composer) return;
 
     const draft = composer.getSendContext().prompt;
-    // A string is a figure's reply option.
-    const prompt =
-      typeof suggestion !== "string"
-        ? codexArtifactTemplatePromptToAppend(draft, suggestion)
-        : draft.includes(suggestion)
-          ? null
-          : suggestion;
-    if (prompt !== null && !composer.insertTextAtEnd(prompt, { ensureLeadingBoundary: true })) {
+    // A string is a figure's reply option, which brings its own line break.
+    const isFigureReply = typeof suggestion === "string";
+    const prompt = isFigureReply
+      ? figureReplyToAppend(draft, suggestion)
+      : codexArtifactTemplatePromptToAppend(draft, suggestion);
+    if (
+      prompt !== null &&
+      !composer.insertTextAtEnd(prompt, { ensureLeadingBoundary: !isFigureReply })
+    ) {
       toastManager.add({
         type: "error",
         title: gt("Unable to add to chat"),

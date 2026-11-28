@@ -36,6 +36,7 @@ import {
 } from "@t3tools/client-runtime/state/threads";
 import { useKeyboardScrollToEnd } from "@legendapp/list/keyboard";
 import { resolveProviderSkillsForCwd } from "@t3tools/client-runtime/providerSkills";
+import { figureReplyToAppend } from "@t3tools/shared/figureReply";
 import type { LegendListRef } from "@legendapp/list/react-native";
 import { NativeLayoutObserver } from "../../native/NativeLayoutObserver";
 import {
@@ -1463,9 +1464,8 @@ function ThreadDetailBody(
   const handleFigureReply = (reply: string) => {
     if (!canCiteAssistantText || props.composerDraftKey === null) return;
     const draft = getComposerDraftSnapshot(props.composerDraftKey).text;
-    if (!draft.includes(reply)) {
-      appendComposerDraftText(props.composerDraftKey, /\S$/.test(draft) ? ` ${reply}` : reply);
-    }
+    const addition = figureReplyToAppend(draft, reply);
+    if (addition !== null) appendComposerDraftText(props.composerDraftKey, addition);
     const end = getComposerDraftSnapshot(props.composerDraftKey).text.length;
     requestAnimationFrame(() => {
       composerEditorRef.current?.focus();
