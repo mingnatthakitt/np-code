@@ -1,4 +1,4 @@
-import { buildHostedPairingUrl } from "../../hostedPairing";
+import { buildHostedPairingUrl, configuredHostedAppUrl } from "../../hostedPairing";
 import { setPairingTokenOnUrl } from "@t3tools/shared/remote";
 
 export function resolveDesktopPairingUrl(endpointUrl: string, credential: string): string {
@@ -9,7 +9,11 @@ export function resolveDesktopPairingUrl(endpointUrl: string, credential: string
 
 export function resolveHostedPairingUrl(endpointUrl: string, credential: string): string | null {
   const url = new URL(endpointUrl);
-  if (url.protocol !== "https:") {
+  // `.invalid` is the placeholder of a build with no hosted app: a link there opens nothing.
+  if (
+    url.protocol !== "https:" ||
+    new URL(configuredHostedAppUrl()).hostname.endsWith(".invalid")
+  ) {
     return null;
   }
 

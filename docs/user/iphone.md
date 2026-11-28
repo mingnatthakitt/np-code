@@ -35,11 +35,11 @@ A phone paired this way stays signed in for 30 days. After that, pair it again w
 2. Follow [Connect your iPhone](#connect-your-iphone), but select **Tailscale IP** instead of **Local network**.
 3. [Add that page to your Home Screen](#add-it-to-your-home-screen). The same icon works at home and away while Tailscale is on.
 
-Tailscale encrypts the connection between your devices. Don't select **Tailscale HTTPS**: its link doesn't open in np-code yet.
+Tailscale encrypts the connection between your devices. If you set up **Tailscale HTTPS** on the Mac, you can select it instead.
 
 ## What works differently
 
-- np-code can't use the microphone from these addresses. Use the dictation button on the iPhone keyboard instead.
+- np-code can't use the microphone over the **Local network** or **Tailscale IP** address. Use the dictation button on the iPhone keyboard instead.
 - Safari doesn't send np-code notifications.
 - A native iPhone app isn't distributed for np-code. You can [build it from the source code](../../apps/mobile/README.md) with Xcode.
 
