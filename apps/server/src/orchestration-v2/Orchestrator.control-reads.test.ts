@@ -50,6 +50,7 @@ import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
+import * as ThreadManagementService from "./ThreadManagementService.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 
 declare module "node:sqlite" {
@@ -1317,6 +1318,29 @@ it.effect("keeps delegated child pull-request links independent of the parent", 
   }).pipe(Effect.provide(layerTest)),
 );
 
+// Thread management picks what an unnamed send runs on, so wakes have to go through it.
+const sentThroughThreadManagement: Array<MessageId> = [];
+const layerQuestionReactorTest = DelegatedTaskQuestionReactor.layer.pipe(
+  Layer.provide(
+    Layer.unwrap(
+      Orchestrator.OrchestratorV2.pipe(
+        Effect.map((orchestrator) =>
+          Layer.mock(ThreadManagementService.ThreadManagementService)({
+            dispatch: (command) =>
+              Effect.suspend(() => {
+                if (command.type === "message.dispatch") {
+                  sentThroughThreadManagement.push(command.messageId);
+                }
+                return orchestrator.dispatch(command);
+              }),
+          }),
+        ),
+      ),
+    ),
+  ),
+  Layer.provideMerge(layerTest),
+);
+
 it.effect("wakes the parent once when its delegated task asks a question", () =>
   Effect.gen(function* () {
     const orchestrator = yield* Orchestrator.OrchestratorV2;
@@ -1434,6 +1458,7 @@ it.effect("wakes the parent once when its delegated task asks a question", () =>
       (message) => message.notification !== undefined,
     );
     assert.include(wakes[0]?.text, "asked a question and is still working");
+    assert.include(sentThroughThreadManagement, wakes[0]!.id);
     assert.deepEqual(
       wakes.map((message) => message.notification),
       [
@@ -1673,7 +1698,7 @@ it.effect("wakes the parent once when its delegated task asks a question", () =>
       taskIds: [followup.delegatedTaskId],
       childThreadId: task.childThreadId!,
     });
-  }).pipe(Effect.provide(DelegatedTaskQuestionReactor.layer.pipe(Layer.provideMerge(layerTest)))),
+  }).pipe(Effect.provide(layerQuestionReactorTest)),
 );
 
 it.effect.each([false, true])(
@@ -1901,7 +1926,7 @@ it.effect.each([false, true])(
         )?.status,
         "starting",
       );
-    }).pipe(Effect.provide(DelegatedTaskQuestionReactor.layer.pipe(Layer.provideMerge(layerTest)))),
+    }).pipe(Effect.provide(layerQuestionReactorTest)),
 );
 
 it.effect.each([false, true])("rejects thread.create for an existing id (deleted: %s)", (deleted) =>

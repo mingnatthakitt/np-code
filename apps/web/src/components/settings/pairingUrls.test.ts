@@ -14,6 +14,15 @@ describe("settings pairing URL helpers", () => {
     );
   });
 
+  it.each(["", "https://nightly.app.np-code.invalid"])(
+    "offers no hosted link when the hosted app is only a placeholder (%j)",
+    (hostedAppUrl) => {
+      vi.stubEnv("VITE_HOSTED_APP_URL", hostedAppUrl);
+
+      expect(resolveHostedPairingUrl("https://host.tailnet.example.ts.net", "PAIRCODE")).toBeNull();
+    },
+  );
+
   it("uses hosted pairing URLs for HTTPS endpoints", () => {
     vi.stubEnv("VITE_HOSTED_APP_URL", "https://preview.t3.codes");
 

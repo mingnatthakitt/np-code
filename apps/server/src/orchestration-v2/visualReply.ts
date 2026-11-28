@@ -13,9 +13,10 @@ export const withVisualReplyInstructions = (
     readonly context?: OrchestrationMessageContext | undefined;
   },
   providerText: string,
+  /** The typed text was a command T3 Code replaced with its prompt, which can be answered. */
+  expandedCommand = false,
 ): string =>
   message.context?.visualReply !== true ||
-  isSlashCommandMessage(message) ||
-  isProviderCommand(message)
+  (!expandedCommand && (isSlashCommandMessage(message) || isProviderCommand(message)))
     ? providerText
     : `${providerText}\n\n${FIGURE_GUIDE}`;

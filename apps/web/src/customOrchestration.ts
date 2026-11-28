@@ -67,6 +67,22 @@ export interface ComposerOrchestrator {
   } | null;
 }
 
+/**
+ * The sticky pick follows the user between machines, so where no orchestrator is configured
+ * (older servers included) it is a plain model. A thread already in the mode stays in it.
+ */
+export function composerUsesCustomOrchestration(input: {
+  readonly picked: ModelSelection | null | undefined;
+  readonly thread: ModelSelection | null | undefined;
+  readonly settings: Pick<UnifiedSettings, "customOrchestration">;
+}): boolean {
+  return (
+    input.picked?.orchestration === "custom" &&
+    (input.settings.customOrchestration.orchestrator !== null ||
+      input.thread?.orchestration === "custom")
+  );
+}
+
 export function composerOrchestrator(input: {
   readonly settings: UnifiedSettings;
   readonly entries: ReadonlyArray<ProviderInstanceEntry>;

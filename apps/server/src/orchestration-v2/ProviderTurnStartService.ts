@@ -1295,6 +1295,7 @@ export const layer: Layer.Layer<
             records: providerMessage.context?.records ?? [],
           }),
         ),
+        customCommandText !== undefined,
       );
       // An expanded custom command is a prompt, so it takes history like any other message.
       const slashCommand =

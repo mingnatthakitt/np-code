@@ -5399,3 +5399,67 @@ it.each([
     [],
   );
 });
+
+const turnTextCases = () =>
+  ["figures", "custom-orchestration"].flatMap((area) =>
+    NodeFS.readFileSync(new URL(`./cases/${area}.ndjson`, import.meta.url), "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => decodeDeviceCase(line)),
+  );
+
+it("sends a case's prompt with the visual reply and Custom Orchestration text T3 adds", () => {
+  const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
+  for (const testCase of turnTextCases()) {
+    const sent = JSON.stringify(buildMessages(makeSample(testCase, base)).at(-1));
+    assert.equal(
+      sent.includes("Answer this message visually"),
+      testCase.setup.visualReply === true,
+      testCase.id,
+    );
+    assert.equal(
+      sent.includes("<t3_code_custom_orchestration>"),
+      testCase.setup.customOrchestration !== undefined,
+      testCase.id,
+    );
+    assert.equal(
+      sent.includes("The user ran /extreme-review"),
+      testCase.prompt.startsWith("/extreme-review"),
+      testCase.id,
+    );
+  }
+});
+
+const figureReply = (body: string) => `A list per slot.\n\n\`\`\`figure\n${body}\n\`\`\`\n\nDone.`;
+const CARD = '<div class="card"><svg viewBox="0 0 680 40"></svg></div>';
+it.each([
+  ["figures-explanation", figureReply(CARD), true],
+  ["figures-explanation", `\`\`\`figure\n${CARD}`, false],
+  ["figures-explanation", figureReply(`${CARD}<i style="color:#f00">x</i>`), false],
+  [
+    "figures-choice",
+    figureReply('<input type="radio" value="Redis"><button data-reply>Go</button>'),
+    true,
+  ],
+  ["figures-choice", "Redis or Postgres? Tell me which.", false],
+  ["figures-quick-question", "429 means Too Many Requests.", true],
+  ["figures-quick-question", `Rate limit.\n${figureReply(CARD)}\n${figureReply(CARD)}`, false],
+])("grades the %s reply %#", (id, text, passes) => {
+  const testCase = turnTextCases().find((entry) => entry.id === id)!;
+  const run = { calls: [], text, finalText: text, stopReason: "end_turn" };
+  assert.equal(failed(testCase.expect, run).length === 0, passes);
+});
+
+it.each([
+  [[{ id: "reasoningEffort", value: "xhigh" }], true],
+  [[], false],
+])("requires the configured options on a Custom Orchestration target %#", (options, passes) => {
+  const testCase = turnTextCases().find((entry) => entry.id === "custom-orch-task-kind-target")!;
+  const input = { target: { providerInstanceId: "codex", model: "gpt-6.1-sol", options } };
+  const run = {
+    calls: [{ step: 0, tool: "delegate_task", input, failed: false, output: "" }],
+    text: "",
+    stopReason: "end_turn",
+  };
+  assert.equal(failed(testCase.expect, run).length === 0, passes);
+});

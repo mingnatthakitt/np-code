@@ -7,7 +7,11 @@ import {
 import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
-import { composerOrchestrator, withCustomOrchestrationCommands } from "./customOrchestration";
+import {
+  composerOrchestrator,
+  composerUsesCustomOrchestration,
+  withCustomOrchestrationCommands,
+} from "./customOrchestration";
 import { deriveProviderInstanceEntries } from "./providerInstances";
 
 const NOW = Date.parse("2026-01-01T00:00:00.000Z");
@@ -72,6 +76,34 @@ const resolve = (input: {
     lockedProvider: input.lockedProvider ?? null,
     lockedContinuationGroupKey: null,
   });
+
+describe("composerUsesCustomOrchestration", () => {
+  const custom = { ...primary, orchestration: "custom" as const };
+  const configured = {
+    ...DEFAULT_UNIFIED_SETTINGS,
+    customOrchestration: {
+      orchestrator: { modelSelection: primary, fallbacks: [] },
+      tasks: [],
+      commands: [],
+    },
+  };
+
+  it.each([
+    ["a pick where an orchestrator is configured", custom, primary, configured, true],
+    ["a pick carried to a machine without one", custom, primary, DEFAULT_UNIFIED_SETTINGS, false],
+    ["a carried pick with no thread yet", custom, null, DEFAULT_UNIFIED_SETTINGS, false],
+    [
+      "a thread in the mode after its orchestrator went",
+      custom,
+      custom,
+      DEFAULT_UNIFIED_SETTINGS,
+      true,
+    ],
+    ["a plain pick on a thread in the mode", primary, custom, configured, false],
+  ])("reads %s", (_, picked, thread, settings, expected) => {
+    expect(composerUsesCustomOrchestration({ picked, thread, settings })).toBe(expected);
+  });
+});
 
 describe("composerOrchestrator", () => {
   it("blocks sending until an orchestrator is configured", () => {

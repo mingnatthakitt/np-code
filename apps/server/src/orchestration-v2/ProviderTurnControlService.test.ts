@@ -478,11 +478,25 @@ it.effect("steers a running turn with its sender and the thread's MCP app model 
   }),
 );
 
+const steeredCommand = "/extreme-review the diff";
+
 it.effect.each([
-  { mode: "custom" as const, expands: true },
-  { mode: undefined, expands: false },
-])("steers a typed custom command, expanded only in Custom Orchestration ($mode)", (row) =>
+  { run: "custom", text: steeredCommand, expands: true, told: false },
+  { run: "plain", text: steeredCommand, expands: false, told: false },
+  // A steer that brings a plain run into the mode carries the rules the turn started without.
+  { run: "plain", steer: "custom", text: "Check the tests too", expands: false, told: true },
+  { run: "plain", steer: "custom", text: steeredCommand, expands: true, told: false },
+  { run: "plain", steer: "custom", text: "/code-review", expands: false, told: false },
+  // This turn already has them.
+  { run: "custom", steer: "custom", text: "Check the tests too", expands: false, told: false },
+  { run: "plain", steer: "plain", text: "Check the tests too", expands: false, told: false },
+] as const)("shapes a steer for Custom Orchestration: %j", (row) =>
   Effect.gen(function* () {
+    const selection = (mode: "custom" | "plain"): ModelSelection => ({
+      instanceId: providerInstanceId,
+      model: "test-model",
+      ...(mode === "custom" ? { orchestration: "custom" as const } : {}),
+    });
     const now = yield* DateTime.now;
     const threadId = ThreadId.make("thread:steer-command");
     const sessionId = ProviderSessionId.make("provider-session:steer-command");
@@ -514,8 +528,10 @@ it.effect.each([
                 attempt: projection.attempts[0],
                 message: {
                   id: MessageId.make("message:steer-command"),
-                  text: "/extreme-review the diff",
+                  role: "user",
+                  text: row.text,
                   attachments: [],
+                  context: { version: 1, records: [], visualReply: true },
                   createdBy: "user",
                   creationSource: "web",
                 } as unknown as NonNullable<
@@ -525,11 +541,7 @@ it.effect.each([
                   id: RunId.make("run:steer-command"),
                   status: "running",
                   activeAttemptId: attemptId,
-                  modelSelection: {
-                    instanceId: providerInstanceId,
-                    model: "test-model",
-                    ...(row.mode === undefined ? {} : { orchestration: row.mode }),
-                  },
+                  modelSelection: selection(row.run),
                 } as OrchestrationV2Run,
               }),
             () => Effect.succeed(projection.thread),
@@ -562,11 +574,16 @@ it.effect.each([
         providerThreadId: providerThread.id,
         providerTurnId,
         messageId: MessageId.make("message:steer-command"),
+        ...("steer" in row ? { modelSelection: selection(row.steer) } : {}),
       });
     }).pipe(Effect.provide(layerControl));
 
     const text = steered[0]!.message.text;
-    assert.equal(text === "/extreme-review the diff", !row.expands);
+    // A command that is not expanded reaches the harness as typed, with nothing added.
+    const command = row.text.startsWith("/") && !row.expands;
+    assert.equal(text === row.text, command);
     assert.equal(text.includes('"model":"reviewer-model"'), row.expands);
+    assert.equal(text.includes("The user chose Custom Orchestration"), row.told);
+    assert.equal(text.includes("```figure"), !command);
   }),
 );
