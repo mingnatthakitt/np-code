@@ -243,6 +243,8 @@ interface ChatMarkdownProps {
   renderInsights?: boolean;
   /** Draws `figure` code blocks as pictures; only for words an agent wrote to this reader. */
   renderFigures?: boolean;
+  /** Takes the text of a reply option tapped in a figure. */
+  onFigureReply?: ((text: string) => void) | undefined;
   /** Compact markdown transforms remove blocks before rendering inside a label. */
   inline?: boolean;
   text: string;
@@ -601,6 +603,7 @@ function useChatMarkdownState(
     sourceControlMedia = false,
     sourceControlMediaRepository,
     renderFigures = false,
+    onFigureReply,
   }: ChatMarkdownProps,
   streamingBlocks: ReadonlyArray<string> | null,
 ) {
@@ -1127,6 +1130,7 @@ function useChatMarkdownState(
     pullRequestsEnabled,
     issuesEnabled,
     renderFigures,
+    onFigureReply,
     skills,
     threadRef,
     updateThreadPullRequestLink,
@@ -1858,6 +1862,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       isStreaming,
       onRunShellCommand,
       renderFigures,
+      onFigureReply,
       threadRef,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
@@ -1897,6 +1902,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
           theme={resolvedTheme}
           isStreaming={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
           threadRef={threadRef}
+          onReply={onFigureReply}
         >
           {highlightedCode}
         </MarkdownFigureBlock>

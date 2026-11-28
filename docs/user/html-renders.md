@@ -18,6 +18,8 @@ Turn on **Figures** beside the model picker to have your messages answered with 
 - **Chart your numbers**: paste monthly figures and ask for the trend.
 - **Plan a trip**: "Three days in Kyoto" lays out each day, with links that open places in Google Maps.
 - **Take something apart**: "Break down the parts of a bicycle" draws it with labels. Tap a part to highlight it and its description.
+- **Learn step by step**: "Walk me through how a min-heap works" makes steps you can page through. Ask for flashcards or a quiz to test yourself.
+- **Choose what's next**: ask for options, such as "Offer me three exercises to pick from". Choosing one writes your answer in the message box. Nothing is sent until you send it.
 
 - The switch stays on, in every thread on that device, until you turn it off. Commands such as `/compact` are sent unchanged.
 - Each figure has a button that shows its code.

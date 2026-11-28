@@ -98,6 +98,8 @@ export interface SelectableMarkdownTextProps {
   }) => void;
   /** Draws ```figure fences. A reply still streaming holds a place for each unfinished one. */
   readonly figures?: "streaming" | "complete";
+  /** Takes the text of a reply option tapped in a figure. */
+  readonly onFigureReply?: (text: string) => void;
   readonly marginTop?: number;
   readonly marginBottom?: number;
   readonly writingDirection?: "ltr" | "rtl";

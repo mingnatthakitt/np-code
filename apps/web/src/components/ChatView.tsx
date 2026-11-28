@@ -2013,12 +2013,20 @@ export default function ChatView(props: ChatViewProps) {
     () => (embedded ? undefined : subscribeSnapShotComposerFocus(focusComposerStable)),
     [embedded, focusComposerStable],
   );
-  const insertArtifactTemplate = (template: CodexArtifactTemplate) => {
+  // One function for both: closures over a shared helper here make the compiled view
+  // keep old renders, and their thread structures, alive.
+  const insertSuggestedPrompt = (suggestion: CodexArtifactTemplate | string) => {
     const composer = composerRef.current;
     if (!composer) return;
 
-    const currentDraft = composer.getSendContext().prompt;
-    const prompt = codexArtifactTemplatePromptToAppend(currentDraft, template);
+    const draft = composer.getSendContext().prompt;
+    // A string is a figure's reply option.
+    const prompt =
+      typeof suggestion !== "string"
+        ? codexArtifactTemplatePromptToAppend(draft, suggestion)
+        : draft.includes(suggestion)
+          ? null
+          : suggestion;
     if (prompt !== null && !composer.insertTextAtEnd(prompt, { ensureLeadingBoundary: true })) {
       toastManager.add({
         type: "error",
@@ -2029,7 +2037,7 @@ export default function ChatView(props: ChatViewProps) {
     }
     scheduleComposerFocusStable();
   };
-  const insertArtifactTemplateStable = useStableCallback(insertArtifactTemplate);
+  const insertSuggestedPromptStable = useStableCallback(insertSuggestedPrompt);
   const sendAppMessage = async (text: string) => {
     if (!isServerThread || activeThreadId === null) {
       throw new Error(gt("Messages from apps need a started thread."));
@@ -3747,8 +3755,9 @@ export default function ChatView(props: ChatViewProps) {
                   threadStartCheckpointAvailable={threadStartCheckpointAvailable}
                   availableRevertTurnCounts={availableRevertTurnCounts}
                   onRevertToTurnCount={onRevertTimelineTurnStable}
-                  onUseArtifactTemplate={insertArtifactTemplateStable}
+                  onUseArtifactTemplate={insertSuggestedPromptStable}
                   onSendAppMessage={sendAppMessageStable}
+                  onFigureReply={insertSuggestedPromptStable}
                   isRevertingCheckpoint={isRevertingCheckpoint}
                   onImageExpand={onExpandTimelineImageStable}
                   onFileOpen={openFileAttachmentStable}

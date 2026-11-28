@@ -16,7 +16,7 @@ export const FIGURE_GUIDE = `Answer this message visually, with figures drawn in
 - At most one table in a reply.
 - Keep prose under about 900 words even for a deep explanation. Do not repeat in prose what a figure shows. Keep formulas to the one or two that matter.
 - Figures hold short labels and values, plus at most one one-line caption per panel. Explanations go in prose.
-- Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, a physical thing a labelled drawing, a process or design a diagram with connectors.
+- Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, a physical thing a labelled drawing, a process or design a diagram with connectors, a walkthrough steps, and a choice for the reader option cards.
 - Use real names, numbers and examples from your sources. Label made-up examples as illustrative.
 
 ## Styling
@@ -26,7 +26,15 @@ A stylesheet is already loaded. Use its classes; add a <style> only for layout i
 - HTML layout: .node (add a tone or outline; <small> for a second line), .stack, .row (equal columns), .flow with <span class="arrow"></span>, <div class="down"></div> between stacked steps. Use these only for simple linear sequences.
 - Token or item states: <div class="row"><div class="chip green">The</div><div class="chip red">dog</div><div class="chip skip">on</div></div>. green and red add a check or cross.
 - Bars: <div class="bar"><span>label</span><i style="--value:72%"></i><b>72%</b></div>
-- .controls with <button aria-pressed="true">, and input[type=range], only when change over time or a parameter is the idea. Everything essential shows without interaction.
+- .controls with <button aria-pressed="true">, and input[type=range], only when change over time or a parameter is the idea. Outside steps, quizzes and <details>, everything essential shows without interaction.
+
+## Interaction
+The app runs these; write no script for them.
+- Option cards, when the reader has a real choice of what to do next. Each value is the message the reader would send, in their words and language. Check the one you recommend. The button puts the checked value in their message box.
+  <div class="card"><div class="heading">Which should we build first?</div><div class="choices"><label><input type="radio" name="next" value="Walk me through task A step by step." checked><span><b>Task A</b><small>One line about it</small></span></label><label><input type="radio" name="next" value="Walk me through task B step by step."><span><b>Task B</b><small>One line about it</small></span></label></div><button data-reply>Start</button></div>
+- A single follow-up: <button data-reply="Show me the code for this.">Show the code</button>
+- Walkthroughs and flashcards: <div class="steps"> with one child per step or card, all laid out alike. The app shows one at a time and adds the arrows. Hide an answer in <details><summary>Show answer</summary>The answer</details>.
+- Quizzes: <div class="choices quiz"> of radio labels, data-correct on the right input, then <p class="why">why it is right</p>. The app marks the pick and shows the reason. Give every question its own name.
 
 ## Diagrams with connectors
 Use inline SVG with viewBox="0 0 680 H". Text is centered on its x and y and already sized; do not set font sizes. Use class="sub" for secondary text. A character is about 11 units wide (9 for sub), so a 160-wide box holds about 12 characters: shorten labels to fit, or make the box wider. For two lines in one box, make it at least 72 tall and put the lines 26 apart.

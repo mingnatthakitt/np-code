@@ -3,6 +3,9 @@ import { type HtmlRenderTheme, injectHtmlRenderBootstrap } from "./htmlRender.ts
 /** A reply's fenced block in this language is an HTML fragment the app draws inline. */
 export const FIGURE_FENCE_LANGUAGE = "figure";
 
+const REPLY_MESSAGE_TYPE = "t3-figure-reply";
+const REPLY_MAX_LENGTH = 2000;
+
 // The class names here are the ones the model is told to use in `figureGuide.ts` on the server.
 const FIGURE_CSS = `
 html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 9%,var(--background));--fill:color-mix(in srgb,var(--foreground) 15%,var(--background));--line:color-mix(in srgb,var(--foreground) 18%,var(--background))}
@@ -44,6 +47,24 @@ a{color:var(--info)}
 [data-part]{cursor:pointer}
 .detail{padding:7px 10px;font-size:13px;border:1px solid transparent;border-radius:8px}
 .detail.on{background:var(--fill);border-color:var(--tone,var(--info))}
+.choices{display:grid;gap:8px}
+.choices>:is(label,button){display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;font-size:14px;text-align:start;background:transparent;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.choices>label:has(:checked){background:var(--fill);border-color:var(--info)}
+.choices input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--info)}
+.choices span{display:grid;gap:2px;min-width:0}
+.choices small{font-size:12.5px;font-weight:400;color:var(--muted-foreground)}
+.choices>button[data-reply]::after{content:"\\2192";margin-inline-start:auto;color:var(--muted-foreground)}
+button[data-reply=""]{width:100%;padding:12px;font-size:14px;font-weight:600;color:var(--background);background:var(--foreground);border-color:transparent}
+.card:not(:has(.choices:not(.quiz) :checked)) button[data-reply=""]{opacity:.45;cursor:default}
+.quiz:has(:checked)>:has([data-correct]){background:color-mix(in srgb,var(--success) 14%,var(--surface));border-color:var(--success)}
+.quiz>:has(:checked:not([data-correct])){background:color-mix(in srgb,var(--destructive) 14%,var(--surface));border-color:var(--destructive)}
+.quiz:has(:checked)>:has([data-correct])::after{content:"\\2713";margin-inline-start:auto;color:var(--success)}
+.quiz>:has(:checked:not([data-correct]))::after{content:"\\2715";margin-inline-start:auto;color:var(--destructive)}
+.why{font-size:13px}.quiz~.why{display:none}.quiz:has(:checked)~.why{display:block}
+.steps{display:grid}.steps>*{grid-area:1/1;min-width:0}.steps>:not(.on){visibility:hidden}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.pager button{min-width:52px;min-height:36px;font-size:15px}.pager button:disabled{opacity:.35;cursor:default}
+details{padding:10px 14px;border:1px solid var(--line);border-radius:12px}summary{font-weight:600;cursor:pointer}details[open]>summary{margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 8px;text-align:start;border-bottom:1px solid var(--line)}
 svg{display:block;width:100%;height:auto;fill:var(--foreground);font-size:19px;font-weight:600;text-anchor:middle;dominant-baseline:central}
@@ -98,10 +119,33 @@ const SELECT_PARTS_SCRIPT = `<script>addEventListener("click",function(e){var hi
 // box around it shrinks to fit.
 const FIT_LABELS_SCRIPT = `<script>addEventListener("DOMContentLoaded",function(){document.fonts.ready.then(function(){document.querySelectorAll("svg").forEach(function(svg){if(svg.classList.contains("drawing"))svg.querySelectorAll(":scope>text").forEach(function(text){svg.appendChild(text);});var boxes=Array.from(svg.querySelectorAll("rect.box"),function(r){return r.getBBox();});svg.querySelectorAll("text").forEach(function(text){var t=text.getBBox(),x=t.x+t.width/2,y=t.y+t.height/2,room=Infinity;boxes.forEach(function(b){if(x>b.x&&x<b.x+b.width&&y>b.y&&y<b.y+b.height)room=Math.min(room,b.width-12);});if(room>0&&t.width>room)text.style.fontSize=parseFloat(getComputedStyle(text).fontSize)*room/t.width+"px";});});});});</script>`;
 
+// One step shows at a time. All keep their place, so the pager does not move between steps.
+// Leaving a step closes its answers, so a flashcard asks its question again.
+const STEPS_SCRIPT = `<script>document.querySelectorAll(".steps").forEach(function(steps){var items=Array.from(steps.children),index=0,pager=document.createElement("div"),count=document.createElement("span"),back=document.createElement("button"),next=document.createElement("button");function show(to){index=to;items.forEach(function(item,i){item.classList.toggle("on",i===to);if(i!==to)item.querySelectorAll("details").forEach(function(answer){answer.open=false;});});count.textContent=to+1+" / "+items.length;back.disabled=to===0;next.disabled=to===items.length-1;}show(0);if(items.length<2)return;pager.className="pager";back.type=next.type="button";back.textContent="\\u2190";next.textContent="\\u2192";back.onclick=function(){show(index-1);};next.onclick=function(){show(index+1);};pager.append(back,count,next);steps.after(pager);});</script>`;
+
+// A reply button asks the app to put its text, or else the card's checked options, in the message box.
+const REPLY_SCRIPT = `<script>addEventListener("click",function(e){var hit=e.target.closest&&e.target.closest("button[data-reply]");if(!hit)return;var text=hit.getAttribute("data-reply")||Array.from((hit.closest(".card")||document.body).querySelectorAll(".choices:not(.quiz) input:checked"),function(input){return input.getAttribute("value")||input.parentElement.textContent.trim();}).join("\\n");if(!text)return;var message={type:"${REPLY_MESSAGE_TYPE}",text:text};if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(message));else parent.postMessage(message,"*");});</script>`;
+
+/** The text a figure page's message asks to add to the user's draft, if it is such a request. */
+export function readFigureReply(message: unknown): string | null {
+  if (
+    typeof message !== "object" ||
+    message === null ||
+    !("type" in message) ||
+    message.type !== REPLY_MESSAGE_TYPE ||
+    !("text" in message) ||
+    typeof message.text !== "string"
+  ) {
+    return null;
+  }
+  const text = message.text.trim();
+  return text.length > 0 && text.length <= REPLY_MAX_LENGTH ? text : null;
+}
+
 /** The full page for one figure fragment, themed and height-reporting like an `html_render` page. */
 export function buildFigureDocument(fragment: string, theme?: HtmlRenderTheme): string {
   return injectHtmlRenderBootstrap(
-    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${SELECT_PARTS_SCRIPT}${FIT_LABELS_SCRIPT}</body></html>`,
+    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${SELECT_PARTS_SCRIPT}${STEPS_SCRIPT}${REPLY_SCRIPT}${FIT_LABELS_SCRIPT}</body></html>`,
     theme,
   );
 }

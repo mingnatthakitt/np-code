@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildFigureDocument } from "./figure.ts";
+import { buildFigureDocument, readFigureReply } from "./figure.ts";
 
 describe("buildFigureDocument", () => {
   it("blocks network loads ahead of the fragment", () => {
@@ -21,5 +21,23 @@ describe("buildFigureDocument", () => {
 
   it("keeps replacement patterns in a fragment literal", () => {
     expect(buildFigureDocument("<p>$& $' $1</p>")).toContain("<p>$& $' $1</p>");
+  });
+});
+
+describe("readFigureReply", () => {
+  it("reads the text of a reply request", () => {
+    expect(readFigureReply({ type: "t3-figure-reply", text: "  Start task C.\n" })).toBe(
+      "Start task C.",
+    );
+  });
+
+  it.each([
+    ["another message", { type: "t3-html-render-height", height: 10 }],
+    ["blank text", { type: "t3-figure-reply", text: "  " }],
+    ["text that is not a string", { type: "t3-figure-reply", text: 4 }],
+    ["oversized text", { type: "t3-figure-reply", text: "x".repeat(2001) }],
+    ["nothing", null],
+  ])("ignores %s", (_, message) => {
+    expect(readFigureReply(message)).toBeNull();
   });
 });

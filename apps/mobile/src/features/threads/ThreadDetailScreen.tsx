@@ -132,6 +132,7 @@ import { collectProviderUsageLimits } from "@t3tools/shared/usageLimits";
 import type { ComposerEditorHandle } from "../../components/ComposerEditor";
 import type { StatusTone } from "../../components/StatusPill";
 import {
+  appendComposerDraftText,
   captureComposerDraftInsertion,
   getComposerDraftSnapshot,
   setFreshSessionPending,
@@ -1459,6 +1460,19 @@ function ThreadDetailBody(
     composerEditorRef.current?.focus();
   };
 
+  const handleFigureReply = (reply: string) => {
+    if (!canCiteAssistantText || props.composerDraftKey === null) return;
+    const draft = getComposerDraftSnapshot(props.composerDraftKey).text;
+    if (!draft.includes(reply)) {
+      appendComposerDraftText(props.composerDraftKey, /\S$/.test(draft) ? ` ${reply}` : reply);
+    }
+    const end = getComposerDraftSnapshot(props.composerDraftKey).text.length;
+    requestAnimationFrame(() => {
+      composerEditorRef.current?.focus();
+      composerEditorRef.current?.setSelection({ start: end, end });
+    });
+  };
+
   const handleUseArtifactTemplate = (template: CodexArtifactTemplate) => {
     const draftMessage =
       props.composerDraftKey === null ? "" : getComposerDraftSnapshot(props.composerDraftKey).text;
@@ -1603,6 +1617,7 @@ function ThreadDetailBody(
                   onIsAtEndChange={setIsAtEnd}
                   skills={selectedProviderSkills}
                   onCiteAssistantText={canCiteAssistantText ? handleCiteAssistantText : undefined}
+                  onFigureReply={canCiteAssistantText ? handleFigureReply : undefined}
                   onUseArtifactTemplate={handleUseArtifactTemplate}
                 />
               </ColumnWidth>

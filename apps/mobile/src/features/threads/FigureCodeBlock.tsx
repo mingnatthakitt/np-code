@@ -1,4 +1,4 @@
-import { buildFigureDocument } from "@t3tools/shared/figure";
+import { buildFigureDocument, readFigureReply } from "@t3tools/shared/figure";
 import { HTML_RENDER_MAX_FIT_HEIGHT, type HtmlRenderTheme } from "@t3tools/shared/htmlRender";
 import { useGT } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
@@ -28,29 +28,37 @@ function rememberHeight(code: string, height: number) {
 }
 
 const HEIGHT_MESSAGE_TYPE = "t3-figure-height";
+const REPLY_AFTER_TAP_MS = 1000;
 
 // The page's own height reporter posts to a parent frame, which a WebView does not have.
 const HEIGHT_SCRIPT = `(function(){var last;function report(){var d=document.documentElement,h=Math.ceil(d.getBoundingClientRect().height);if(!h||h===last)return;last=h;window.ReactNativeWebView.postMessage(JSON.stringify({type:${JSON.stringify(HEIGHT_MESSAGE_TYPE)},height:h}));}report();new ResizeObserver(report).observe(document.documentElement);addEventListener("load",report);})();true;`;
 
-function readHeightMessage(data: string): number | null {
+function parseMessage(data: string): unknown {
   try {
-    const message: unknown = JSON.parse(data);
-    return typeof message === "object" &&
-      message !== null &&
-      "type" in message &&
-      message.type === HEIGHT_MESSAGE_TYPE &&
-      "height" in message &&
-      typeof message.height === "number" &&
-      Number.isFinite(message.height) &&
-      message.height > 0
-      ? message.height
-      : null;
+    return JSON.parse(data);
   } catch {
     return null;
   }
 }
 
-function FigureWebView(props: { readonly code: string; readonly title: string }) {
+function readHeightMessage(message: unknown): number | null {
+  return typeof message === "object" &&
+    message !== null &&
+    "type" in message &&
+    message.type === HEIGHT_MESSAGE_TYPE &&
+    "height" in message &&
+    typeof message.height === "number" &&
+    Number.isFinite(message.height) &&
+    message.height > 0
+    ? message.height
+    : null;
+}
+
+function FigureWebView(props: {
+  readonly code: string;
+  readonly title: string;
+  readonly onReply: ((text: string) => void) | undefined;
+}) {
   const theme = useHtmlRenderTheme();
   const openLink = useOpenPullRequest();
   // Later theme changes reach the loaded page by message, so it never reloads for them.
@@ -59,6 +67,8 @@ function FigureWebView(props: { readonly code: string; readonly title: string })
   const [generation, setGeneration] = useState(0);
   const webView = useRef<WebView<object>>(null);
   const shownTheme = useRef<HtmlRenderTheme | null>(null);
+  // The figure's own script can post at any time, so a reply counts only right after a tap on it.
+  const tappedAt = useRef(0);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts theme changes into the already loaded WebView
   useEffect(() => {
     if (shownTheme.current === null || shownTheme.current === theme) return;
@@ -70,7 +80,13 @@ function FigureWebView(props: { readonly code: string; readonly title: string })
     setGeneration((value) => value + 1);
   };
   return (
-    <View style={{ height: Math.min(height, HTML_RENDER_MAX_FIT_HEIGHT) }}>
+    <View
+      style={{ height: Math.min(height, HTML_RENDER_MAX_FIT_HEIGHT) }}
+      // A scroll cancels the touch, so only a tap ends here.
+      onTouchEnd={() => {
+        tappedAt.current = Date.now();
+      }}
+    >
       <WebView<object>
         key={generation}
         ref={webView}
@@ -89,10 +105,17 @@ function FigureWebView(props: { readonly code: string; readonly title: string })
         overScrollMode="never"
         injectedJavaScript={HEIGHT_SCRIPT}
         onMessage={(event) => {
-          const next = readHeightMessage(event.nativeEvent.data);
-          if (next === null) return;
-          rememberHeight(props.code, next);
-          setHeight(next);
+          const message = parseMessage(event.nativeEvent.data);
+          const next = readHeightMessage(message);
+          if (next !== null) {
+            rememberHeight(props.code, next);
+            setHeight(next);
+            return;
+          }
+          const reply = readFigureReply(message);
+          if (reply !== null && Date.now() - tappedAt.current < REPLY_AFTER_TAP_MS) {
+            props.onReply?.(reply);
+          }
         }}
         onLoadEnd={() => {
           shownTheme.current = theme;
@@ -110,6 +133,7 @@ export function FigureCodeBlock(props: {
   readonly code: string;
   readonly pending: boolean;
   readonly textStyle: NativeMarkdownTextStyle;
+  readonly onReply: ((text: string) => void) | undefined;
 }) {
   const gt = useGT();
   const [showCode, setShowCode] = useState(false);
@@ -154,7 +178,7 @@ export function FigureCodeBlock(props: {
           </Text>
         </ScrollView>
       ) : (
-        <FigureWebView code={code} title={gt("Figure")} />
+        <FigureWebView code={code} title={gt("Figure")} onReply={props.onReply} />
       )}
     </View>
   );

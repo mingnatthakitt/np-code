@@ -32,10 +32,12 @@ function FigureFrame({
   code,
   title,
   threadRef,
+  onReply,
 }: {
   code: string;
   title: string;
   threadRef: ScopedThreadRef | undefined;
+  onReply: ((text: string) => void) | undefined;
 }) {
   const theme = useHtmlRenderTheme();
   // Later theme changes reach the loaded page by message, so the frame never reloads for them.
@@ -49,6 +51,7 @@ function FigureFrame({
         title={title}
         threadRef={threadRef}
         className="block size-full"
+        onReply={onReply}
         onContentHeight={(contentHeight) => {
           const next = Math.min(Math.ceil(contentHeight), HTML_RENDER_MAX_FIT_HEIGHT);
           rememberHeight(code, next);
@@ -65,6 +68,7 @@ export function MarkdownFigureBlock({
   theme,
   isStreaming,
   threadRef,
+  onReply,
   children,
 }: {
   code: string;
@@ -72,6 +76,7 @@ export function MarkdownFigureBlock({
   theme: "light" | "dark";
   isStreaming: boolean;
   threadRef: ScopedThreadRef | undefined;
+  onReply: ((text: string) => void) | undefined;
   children: ReactNode;
 }) {
   const gt = useGT();
@@ -115,7 +120,12 @@ export function MarkdownFigureBlock({
     >
       {showFigure ? (
         <>
-          <FigureFrame code={code} title={fenceTitle ?? gt("Figure")} threadRef={threadRef} />
+          <FigureFrame
+            code={code}
+            title={fenceTitle ?? gt("Figure")}
+            threadRef={threadRef}
+            onReply={onReply}
+          />
           {searching ? (
             <pre ref={sourceRevealRef} hidden aria-hidden>
               {code}

@@ -53,6 +53,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               text={messageText}
               renderInsights
               renderFigures
+              onFigureReply={ctx.onFigureReply}
               cwd={ctx.markdownCwd}
               agentDirectories={() =>
                 ctx.threadRef && row.projectedItem
@@ -112,6 +113,7 @@ export function SentMessageTimelineRow({
         <ChatMarkdown
           text={row.text}
           renderFigures
+          onFigureReply={ctx.onFigureReply}
           cwd={ctx.markdownCwd}
           threadRef={ctx.threadRef ?? undefined}
           lineBreaks={shouldPreserveAssistantLineBreaks(row.text)}

@@ -194,6 +194,7 @@ function codeBlockElement(
   accessibilityLabels: AccessibilityLabels,
   selectionMenuConfig: TextSelectionMenuConfig,
   figures: SelectableMarkdownTextProps["figures"],
+  onFigureReply: SelectableMarkdownTextProps["onFigureReply"],
 ): ReactElement | undefined {
   const renderer = codeFenceRenderer(block.language, mathRenderingEnabled);
   if (renderer.kind === "figure") {
@@ -202,6 +203,7 @@ function codeBlockElement(
         code={block.code}
         pending={figures === "streaming" && !block.isComplete}
         textStyle={textStyle}
+        onReply={onFigureReply}
       />
     ) : undefined;
   }
@@ -443,6 +445,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
         accessibilityLabels,
         selectionMenuConfig,
         props.figures,
+        props.onFigureReply,
       ),
   };
   const resolveNativeImageSource = useRetryingImageSource(resolveImageSource);

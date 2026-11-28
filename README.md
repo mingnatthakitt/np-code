@@ -31,7 +31,7 @@ np-code is T3 Code with a few added features, its own identity, and no T3 hosted
 
 ### Figures: answers you can look at
 
-Turn on **Figures** beside the model picker, and your messages are answered with diagrams, charts, trip plans, and labelled drawings you can tap, drawn between the paragraphs. It works with the agent you already use. Read about [Figures](./docs/user/html-renders.md#figures).
+Turn on **Figures** beside the model picker, and your messages are answered with diagrams, charts, trip plans, and labelled drawings you can tap, drawn between the paragraphs. A reply can also walk you through steps, quiz you, or offer option cards to pick from. It works with the agent you already use. Read about [Figures](./docs/user/html-renders.md#figures).
 
 Figures is inspired by OpenAI's intelligent UI in ChatGPT and by [OpenUI](https://github.com/thesysdev/openui) from Thesys. It replaces the OpenUI visuals np-code had before. np-code is not affiliated with OpenAI or Thesys.
 
