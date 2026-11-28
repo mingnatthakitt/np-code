@@ -54,6 +54,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               renderInsights
               renderFigures
               onFigureReply={ctx.onFigureReply}
+              previewMarkdownFences
               cwd={ctx.markdownCwd}
               agentDirectories={() =>
                 ctx.threadRef && row.projectedItem
@@ -114,6 +115,7 @@ export function SentMessageTimelineRow({
           text={row.text}
           renderFigures
           onFigureReply={ctx.onFigureReply}
+          previewMarkdownFences
           cwd={ctx.markdownCwd}
           threadRef={ctx.threadRef ?? undefined}
           lineBreaks={shouldPreserveAssistantLineBreaks(row.text)}
