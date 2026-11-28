@@ -16,6 +16,7 @@ Turn on **SmartUI** beside the model picker to have your messages answered with 
 
 - **Explain something**: "How does a browser load a page?" draws a diagram.
 - **Chart your numbers**: paste monthly figures and ask for the trend.
+- **Build a dashboard**: paste your metrics, or point the agent at a file, and ask for a dashboard with headline numbers, trends, and breakdowns. It is a snapshot and does not update by itself.
 - **Plan a trip**: "Three days in Kyoto" lays out each day, with links that open places in Google Maps.
 - **Take something apart**: "Break down the parts of a bicycle" draws it with labels. Tap a part to highlight it and its description.
 - **Learn step by step**: "Walk me through how a min-heap works" makes steps you can page through. Ask for flashcards or a quiz to test yourself.

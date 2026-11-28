@@ -36,6 +36,14 @@ html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 4%,var(--backgr
 .bar{display:grid;grid-template-columns:minmax(70px,max-content) 1fr max-content;gap:10px;align-items:center;font-size:12.5px}
 .bar i{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--tone,var(--info)) var(--value),var(--fill) var(--value))}
 .bar b{min-width:6ch;font:600 12px var(--font-mono,monospace);text-align:end;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.stat{display:grid;gap:2px;align-content:start;min-width:0;padding:10px 12px;background:var(--fill);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.stat small{font-size:12.5px;color:var(--muted-foreground)}
+.stat b{font-size:24px;font-weight:650;line-height:1.25}
+.stat span{font-size:12px;color:color-mix(in srgb,var(--tone,var(--muted-foreground)) 80%,var(--foreground))}
+.panels{display:flex;flex-wrap:wrap;gap:8px}
+.panel{flex:1 1 calc(50% - 4px);display:grid;gap:10px;align-content:start;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px}
+.panel:has(>:is(svg,table)){flex-basis:100%}
 .controls{display:flex;flex-wrap:wrap;gap:6px}
 button,select{font:inherit;font-size:12.5px;padding:5px 12px;color:var(--foreground);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 select{background:var(--surface)}
@@ -96,7 +104,10 @@ svg .leader.on{stroke:var(--tone,var(--info));stroke-width:2}
 svg text.on{fill:var(--tone,var(--info))}
 svg:is(.chart,.drawing){overflow:visible}
 svg.drawing text{paint-order:stroke;stroke:var(--surface);stroke-width:7;stroke-linejoin:round}
+svg.spark{height:28px;margin-top:4px;overflow:visible}
+svg.spark .series{stroke-width:2;vector-effect:non-scaling-stroke}
 @media (max-width:520px){
+.panel{flex-basis:100%}.stat:last-child:nth-child(odd){grid-column:1/-1}
 svg .box{stroke-width:2}svg :is(.wire,.link){stroke-width:2.5}svg .series{stroke-width:3}
 svg:is(.chart,.drawing){font-size:26px}svg:is(.chart,.drawing) .sub{font-size:23px}
 .row:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}

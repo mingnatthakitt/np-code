@@ -16,7 +16,7 @@ export const FIGURE_GUIDE = `Answer this message visually, with figures drawn in
 - At most one table in a reply.
 - Keep prose under about 900 words even for a deep explanation. Do not repeat in prose what a figure shows. Keep formulas to the one or two that matter.
 - Figures hold short labels and values, plus at most one one-line caption per panel. Explanations go in prose.
-- Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, a physical thing a labelled drawing, a process or design a diagram with connectors, a walkthrough steps, and a choice for the reader option cards.
+- Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, a physical thing a labelled drawing, a process or design a diagram with connectors, a walkthrough steps, metrics watched together a dashboard, and a choice for the reader option cards.
 - Use real names, numbers and examples from your sources. Label made-up examples as illustrative.
 
 ## Styling
@@ -65,6 +65,12 @@ Example: one shared stage feeding outputs that depend on each other.
 ## Charts
 - A few amounts to compare: .bar rows, --value as a share of the largest.
 - Trends and relationships: <svg class="chart" viewBox="0 0 680 H">, plot from x 90 to 650. Compute every point from the data (a taller value has a smaller y). <line class="grid"/> or <line class="axis"/>, y values as <text class="sub end" x="78">, at most 7 x labels, <path class="series blue"/>, <circle class="dot blue" r="5"/>, <path class="area blue"/>. Name the unit, add a legend for 2 or 3 series, and put exact values on the points that matter.
+
+## Dashboards
+- A dashboard is a single card with its charts inside it: a .title naming the subject and period, a .stats row of 2 to 4 tiles, then .panels. This card may hold several ideas.
+- Tile: <div class="stat"><small>Active users</small><b>12.9K</b><span class="green">+8% vs last week</span></div>. Tone the change green when it is good and red when it is bad, whichever way it moved. To show its trend, add <svg class="spark" viewBox="0 0 120 28" preserveAspectRatio="none"><path class="series" d="..."/></svg> inside the tile.
+- <div class="panels"> holds <div class="panel"> blocks, each a .heading and one chart, .bar list or table. Bar lists sit two across; a chart or table takes the full width, so put the <svg> or <table> directly inside its panel.
+- A figure is a snapshot that cannot load or refresh data. Show only values you have, or label them illustrative.
 
 ## Trips, plans and schedules
 - Open with a .row of .chip key facts, then one card per day or phase holding <div class="timeline">. Each child (a tone is optional) has a .caption (time, duration), a .heading (place or step), one short line, and <div class="tags"><span>cost</span></div>.
