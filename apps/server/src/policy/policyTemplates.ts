@@ -96,7 +96,7 @@ const policies = (): ReadonlyArray<Policy> => [
         kind: "checkbox",
         list: "Clients",
         name: "remote",
-        label: "Remote: phones, other computers, app.np-code.invalid",
+        label: "Remote: phones and other computers",
         defaultChecked: false,
       },
     ],

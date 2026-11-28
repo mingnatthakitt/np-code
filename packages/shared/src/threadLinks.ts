@@ -2,7 +2,7 @@ import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@t3tools/contract
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { DEFAULT_HOSTED_APP_URL } from "./connectAuth.ts";
+import { DEFAULT_HOSTED_APP_URL, hasHostedApp } from "./connectAuth.ts";
 
 export const THREAD_LINK_PROTOCOL = "t3-thread";
 const V1_PREFIX = `${THREAD_LINK_PROTOCOL}://v1/`;
@@ -260,12 +260,16 @@ export function formatThreadLink(ref: ThreadLink, label?: string): string {
   return cleaned ? `[${cleaned}](${destination})` : `<${href}>`;
 }
 
-/** What a person copies out of T3 Code: a Markdown link that opens the thread anywhere. */
-export function formatHostedThreadLink(
+/**
+ * What a person copies out of T3 Code: a link that opens the thread anywhere. Without a hosted
+ * app, it is a `t3-thread://` link, which opens nothing elsewhere but pastes back as the thread.
+ */
+export function formatCopiedThreadLink(
   ref: ScopedThreadRef,
-  label: string,
-  origin?: string,
+  label?: string,
+  origin = DEFAULT_HOSTED_APP_URL,
 ): string {
+  if (!hasHostedApp(origin)) return formatThreadLink(ref, label);
   const href = hostedThreadLink(ref, origin);
   const cleaned = linkLabel(label);
   return cleaned ? `[${cleaned}](${href})` : href;

@@ -38,4 +38,4 @@ T3 Code strips invisible characters (such as zero-width and hidden tag character
 
 ## Share a thread
 
-**Copy thread** copies a link (`https://app.t3.codes/threads/<environment>/<thread>`) that opens in T3 Code on desktop, web, or mobile and pastes into any composer as a thread chip. Only someone connected to the machine running that thread can view it.
+**Copy thread** copies a thread link that pastes into any composer as a thread chip. np-code has no hosted web app, so the link (`t3-thread://…`) doesn't open in a browser or another app. A build set up with its own hosted web app copies a web link that does. Only someone connected to the machine running that thread can view it.

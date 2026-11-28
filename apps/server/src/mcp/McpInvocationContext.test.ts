@@ -6,6 +6,7 @@ import {
   ProviderInstanceId,
   ThreadId,
 } from "@t3tools/contracts";
+import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 import * as Effect from "effect/Effect";
 
 import * as McpInvocationContext from "./McpInvocationContext.ts";
@@ -104,4 +105,28 @@ it("acts at an administrator's ceiling for a client approved above it", () => {
       "auto",
     ).runtimeModeCeiling,
   ).toBe("auto");
+});
+
+it.each([
+  {
+    hostedAppUrl: "https://t3.example.com",
+    link: "https://t3.example.com/threads/environment/thread-1",
+  },
+  // The server's default names no hosted app, where a web link would open nothing.
+  { hostedAppUrl: DEFAULT_HOSTED_APP_URL, link: "[Fix](t3-thread://v2/environment/thread-1)" },
+  { hostedAppUrl: undefined, link: "[Fix](t3-thread://v2/environment/thread-1)" },
+])("links a thread for a client whose hosted app is $hostedAppUrl", ({ hostedAppUrl, link }) => {
+  const client: McpInvocationContext.McpClientCaller = {
+    sessionId: "session",
+    label: "Claude",
+    access: "full-access",
+    hostedAppUrl,
+  };
+  expect(
+    McpInvocationContext.threadLinkFor(
+      { environmentId: EnvironmentId.make("environment"), client },
+      ThreadId.make("thread-1"),
+      "Fix",
+    ),
+  ).toBe(link);
 });

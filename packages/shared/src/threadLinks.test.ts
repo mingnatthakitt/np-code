@@ -3,8 +3,9 @@ import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@t3tools/contract
 import { mFallback } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
 
+import { threadLinkContextReferences } from "./composerContextReferences.ts";
 import {
-  formatHostedThreadLink,
+  formatCopiedThreadLink,
   formatThreadLink,
   guessThreadLinkRef,
   hostedThreadLink,
@@ -354,13 +355,29 @@ describe("hosted thread links", () => {
   });
 
   it("writes a copied link a reader can follow, labeled when it has a title", () => {
-    expect(formatHostedThreadLink(ref("e", "t1"), "Fix [ci]")).toBe(
-      "[Fix ci](https://app.np-code.invalid/threads/e/t1)",
+    const origin = "https://preview.t3.codes";
+    expect(formatCopiedThreadLink(ref("e", "t1"), "Fix [ci]", origin)).toBe(
+      "[Fix ci](https://preview.t3.codes/threads/e/t1)",
     );
-    expect(formatHostedThreadLink(ref("e", "t1"), " ")).toBe(
-      "https://app.np-code.invalid/threads/e/t1",
+    expect(formatCopiedThreadLink(ref("e", "t1"), " ", origin)).toBe(
+      "https://preview.t3.codes/threads/e/t1",
     );
   });
+
+  it.each([
+    { label: undefined, copied: "<t3-thread://v2/env.1/thread:delegated/mcp%3A1.>" },
+    { label: "Fix [ci]", copied: "[Fix ci](t3-thread://v2/env.1/thread:delegated/mcp%3A1.)" },
+  ])(
+    "without a hosted app, copies $copied, which pastes back as the thread",
+    ({ label, copied }) => {
+      const thread = ref("env.1", "thread:delegated/mcp%3A1.");
+      expect(formatCopiedThreadLink(thread, label)).toBe(copied);
+      // Plain text is all some clipboards carry, so no copied record is there to match.
+      expect(threadLinkContextReferences(copied, [], () => undefined).records).toEqual([
+        expect.objectContaining({ kind: "thread", ...thread }),
+      ]);
+    },
+  );
 
   it("titles hosted links in every Markdown form and writes them as v2 links", () => {
     const title = titlesIn({ there: { t1: "There" } });

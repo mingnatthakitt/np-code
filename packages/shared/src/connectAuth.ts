@@ -9,6 +9,11 @@ const CONNECT_AUTHORIZE_PATH = "/connect";
 
 export const DEFAULT_HOSTED_APP_URL = "https://app.np-code.invalid";
 
+/** np-code deploys no hosted app. A build that names none keeps an `.invalid` placeholder. */
+export function hasHostedApp(hostedAppUrl: string): boolean {
+  return !new URL(hostedAppUrl).hostname.endsWith(".invalid");
+}
+
 export const CONNECT_OAUTH_SCOPES = ["openid", "profile", "email", "offline_access"] as const;
 
 export interface ConnectAuthorizeRequest {
