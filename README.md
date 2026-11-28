@@ -25,13 +25,19 @@ It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kir
 
 np-code is T3 Code with a few added features, its own identity, and no T3 hosted services.
 
+<img src="./.github/readme/compare.png" alt="Comparison of the earlier OpenUI visuals with np-code Figures, and a table showing how Figures differs from T3 Code and OpenUI: Figures sits between the paragraphs, can draw wired diagrams, blocks network access, and shows code in the native mobile app" />
+
+<sub>The two sample replies answer different questions. The paper in the OpenUI sample is made up.</sub>
+
 ### Figures: answers you can look at
 
-Turn on **Figures** beside the model picker, and your messages are answered with diagrams, comparisons, and small charts drawn between the paragraphs. Read about [Figures](./docs/user/html-renders.md#figures).
+Turn on **Figures** beside the model picker, and your messages are answered with diagrams, comparisons, and small charts drawn between the paragraphs. It works with the agent you already use. Read about [Figures](./docs/user/html-renders.md#figures).
+
+Figures is inspired by OpenAI's intelligent UI in ChatGPT and by [OpenUI](https://github.com/thesysdev/openui) from Thesys. It replaces the OpenUI visuals np-code had before. np-code is not affiliated with OpenAI or Thesys.
 
 <img src="./.github/readme/figures.png" alt="A thread in np-code explaining a paper with a connected diagram inside the reply, with the Figures toggle turned on" />
 
-The toggle is in the web and desktop apps, not the native mobile app. Agents can also still build visuals with [OpenUI](https://github.com/thesysdev/openui).
+The toggle is in the web and desktop apps, not the native mobile app.
 
 ### Custom Orchestration: the right model for each job
 
@@ -47,7 +53,6 @@ The native mobile app doesn't offer Custom Orchestration.
 | -------------------------------------------------- | -------------------- | -------------------------------- |
 | Figures drawn inside replies                       | No                   | Yes                              |
 | Custom Orchestration                               | No                   | Yes                              |
-| OpenUI visuals                                     | No                   | Yes                              |
 | Antigravity listed on the Limits page              | No                   | Yes, by name only                |
 | Installers and store apps                          | Yes                  | None, build from source          |
 | Hosted web app, sign-in, relay, push notifications | Yes                  | None, unless you host them       |
@@ -61,7 +66,7 @@ np-code does not read data from a T3 Code install. Internal names are still T3 C
 np-code publishes no installers, packages, or store apps yet. Build it from this repository with [Vite+](https://viteplus.dev/guide/):
 
 ```bash
-git clone -b np-code https://github.com/mingnatthakitt/np-code
+git clone https://github.com/mingnatthakitt/np-code
 ```
 
 ```bash
@@ -79,7 +84,7 @@ To run only the server and open the web app in your browser, replace the last co
 np-code has not been built or tested on Windows. To try it, clone with long paths enabled, then run the same build commands:
 
 ```powershell
-git clone -c core.longpaths=true -b np-code https://github.com/mingnatthakitt/np-code
+git clone -c core.longpaths=true https://github.com/mingnatthakitt/np-code
 ```
 
 Building a Windows installer also needs the [Windows installer prerequisites](./docs/operations/00_development.md#windows-installer-prerequisites).
