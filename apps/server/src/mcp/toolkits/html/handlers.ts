@@ -2,7 +2,6 @@ import { OrchestratorMcpFailure } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
 import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
-import { openUiGuide } from "../../../htmlRender/openUi.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { loadCaller } from "../../threadAccess.ts";
@@ -13,7 +12,6 @@ const INVALID_PAGE_ERRORS = new Set([
   "HtmlRenderFileTooLargeError",
   "HtmlRenderImagesNotFoundError",
   "HtmlRenderImageTooLargeError",
-  "HtmlRenderOpenUiError",
   "HtmlRenderPageTooLargeError",
   "HtmlRenderViewportHeightError",
 ]);
@@ -29,20 +27,15 @@ const toFailure = (error: { readonly _tag: string; readonly message: string }) =
 const pageSource = Effect.fn("HtmlToolkit.pageSource")(function* (input: {
   readonly html?: string | undefined;
   readonly path?: string | undefined;
-  readonly openui?: string | undefined;
 }) {
-  const sources = [input.html, input.path, input.openui].filter((source) => source !== undefined);
-  if (sources.length !== 1) {
-    return yield* new OrchestratorMcpFailure({
-      code: "invalid_request",
-      message: "Pass exactly one of html, path, or openui.",
-    });
-  }
-  if (input.html !== undefined) {
+  if (input.html !== undefined && input.path === undefined) {
     return { html: input.html } satisfies HtmlRender.HtmlRenderSource;
   }
-  if (input.openui !== undefined) {
-    return { openui: input.openui } satisfies HtmlRender.HtmlRenderSource;
+  if (input.path === undefined || input.html !== undefined) {
+    return yield* new OrchestratorMcpFailure({
+      code: "invalid_request",
+      message: "Pass exactly one of html or path.",
+    });
   }
   const { limits } = yield* loadCaller();
   if (limits.runtimeMode !== "full-access") {
@@ -51,11 +44,10 @@ const pageSource = Effect.fn("HtmlToolkit.pageSource")(function* (input: {
       message: "Pass html instead of path: only full-access threads may pass a path.",
     });
   }
-  return { path: input.path! } satisfies HtmlRender.HtmlRenderSource;
+  return { path: input.path } satisfies HtmlRender.HtmlRenderSource;
 });
 
 const handlers = {
-  openui_guide: McpToolAccess.readsAsCaller(() => Effect.succeed({ guide: openUiGuide })),
   // Local-file access limits this host browser to T3-launched agents.
   html_preview: McpToolAccess.readsAsCaller((input) =>
     Effect.gen(function* () {
@@ -99,5 +91,4 @@ export const layerPreview = McpToolAccess.toLayer(HtmlPreviewToolkit, {
 
 export const layerRender = McpToolAccess.toLayer(HtmlRenderToolkit, {
   html_render: handlers.html_render,
-  openui_guide: handlers.openui_guide,
 });
