@@ -80,8 +80,11 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import {
   customOrchestrationAvailability,
+  customOrchestrationThreadLock,
   describeCustomOrchestrationProblem,
 } from "./customOrchestrationModels.ts";
+import { isNativeMaintenanceCommand } from "./CommandPolicy.ts";
+import { isBufferedProviderNotification } from "./NotificationMailbox.ts";
 import { ThreadWorktreeRestore } from "../workspace/restoreMissingWorktree.ts";
 import { checkOutput, outputRequestProblem } from "./runOutput.ts";
 import * as ModelFailures from "./ModelFailures.ts";
@@ -118,6 +121,24 @@ export function withCreationProvenance(
     default:
       return command;
   }
+}
+
+/** Whether a send naming no model can start a turn of its own on the thread's model. */
+function startsOnThreadModel(
+  command: Extract<OrchestrationV2ServerCommand, { readonly type: "message.dispatch" }>,
+): boolean {
+  return (
+    (command.dispatchMode.type === "start_immediately" ||
+      command.dispatchMode.type === "queue_after_active") &&
+    command.steerFollowUpOfRunId === undefined &&
+    // Resuming a run stays on the model that run was on.
+    command.usageLimitContinuationOfRunId === undefined &&
+    command.manualContinuationOfRunId === undefined &&
+    // A buffered wake drains output its own provider already produced.
+    !isBufferedProviderNotification(command) &&
+    // Compacting and signing out belong to the provider the thread is on.
+    !isNativeMaintenanceCommand(command)
+  );
 }
 
 function existingThreadIdsForCommand(
@@ -858,13 +879,24 @@ const make = Effect.gen(function* () {
 
   /**
    * A Custom Orchestration selection means "the orchestrator in settings, or its first fallback
-   * that can run", whatever the client last saw. A replayed command keeps its receipt's outcome,
-   * and one without a selection keeps the thread's.
+   * that can run", whatever the client last saw. So does a send naming no model that starts a
+   * turn on a thread in the mode; when nothing can run it, it keeps the thread's model. A send
+   * queued behind another stays unnamed, and a replayed command keeps its receipt's outcome.
    */
   const resolveCustomOrchestration = Effect.fn(
     "ThreadManagementService.resolveCustomOrchestration",
   )(function* (command: OrchestrationV2ServerCommand) {
-    if (!("modelSelection" in command) || command.modelSelection?.orchestration !== "custom") {
+    const unnamed =
+      command.type === "message.dispatch" &&
+      command.modelSelection === undefined &&
+      startsOnThreadModel(command);
+    if (unnamed) {
+      const { thread } = yield* orchestrator.getThreadRecords(command.threadId, []);
+      if (thread.modelSelection.orchestration !== "custom") return command;
+    } else if (
+      !("modelSelection" in command) ||
+      command.modelSelection?.orchestration !== "custom"
+    ) {
       return command;
     }
     if (yield* hasReceipt(command.commandId)) return command;
@@ -877,41 +909,72 @@ const make = Effect.gen(function* () {
     const settings = yield* serverSettings.getSettings.pipe(Effect.orDie);
     const configured = settings.customOrchestration.orchestrator;
     if (configured === null) {
+      if (unnamed) return command;
       return yield* reject(
         "Custom Orchestration has no orchestrator model. Choose one in Settings → Orchestration.",
       );
     }
     let projectId: ProjectId | null = null;
+    let isLocked: (selection: ModelSelection) => boolean = () => false;
     if ("projectId" in command && command.projectId !== undefined) {
       projectId = command.projectId;
     } else if ("threadId" in command) {
-      const steeredRunId =
-        command.type === "message.dispatch" && command.dispatchMode.type === "steer_active"
-          ? command.dispatchMode.targetRunId
-          : undefined;
-      const projection = yield* orchestrator.getThreadRecords(
-        command.threadId,
-        steeredRunId === undefined ? [] : ["runs"],
-        steeredRunId === undefined ? undefined : { runIds: [steeredRunId] },
-      );
+      const projection = yield* orchestrator.getThreadRecords(command.threadId, [
+        "runs",
+        "providerThreads",
+        "providerSessions",
+      ]);
+      // Held messages wait for the user, so a new send starts ahead of them.
+      if (
+        unnamed &&
+        projection.runs.some(
+          (run) => isActiveRun(run) || (run.status === "queued" && run.queueHeld !== true),
+        )
+      ) {
+        return command;
+      }
       // A steer joins the running turn, so it stays on that turn's model.
-      const steered = projection.runs?.find((run) => run.id === steeredRunId)?.modelSelection;
-      if (steered?.orchestration === "custom") return { ...command, modelSelection: steered };
+      if (command.type === "message.dispatch" && command.dispatchMode.type === "steer_active") {
+        const targetRunId = command.dispatchMode.targetRunId;
+        const steered = projection.runs.find((run) => run.id === targetRunId)?.modelSelection;
+        if (steered?.orchestration === "custom") return { ...command, modelSelection: steered };
+      }
       projectId = projection.thread.projectId;
+      if (Option.isSome(providerRegistry)) {
+        isLocked = customOrchestrationThreadLock(
+          projection,
+          yield* providerRegistry.value.getProviders,
+        );
+      }
     }
-    const problemOf = yield* customOrchestrationAvailability(
+    const available = yield* customOrchestrationAvailability(
       providerRegistry,
       modelFailures,
       settings,
       projectId,
     );
-    const { selection, skipped } = resolveCustomOrchestrationModel(configured, problemOf);
+    const { selection, skipped } = resolveCustomOrchestrationModel(configured, (candidate) => {
+      const problem = available(candidate);
+      // Limits and failures pass, so a model the thread can never switch to is ruled out first.
+      if (problem?.kind === "provider" || problem?.kind === "model") return problem;
+      return isLocked(candidate) ? { kind: "locked" as const } : problem;
+    });
     if (selection === null) {
+      if (unnamed) return command;
+      if (skipped[0]?.problem.kind === "locked") {
+        return yield* reject(
+          "This thread cannot switch to the orchestrator's provider. Start a new thread.",
+        );
+      }
       return yield* reject(
         `No Custom Orchestration orchestrator model can run: ${skipped
           .map(
-            (item) =>
-              `${item.selection.model} (${describeCustomOrchestrationProblem(item.problem)})`,
+            ({ selection, problem }) =>
+              `${selection.model} (${
+                problem.kind === "locked"
+                  ? "this thread cannot switch to its provider"
+                  : describeCustomOrchestrationProblem(problem)
+              })`,
           )
           .join(", ")}. Check Settings → Orchestration.`,
       );

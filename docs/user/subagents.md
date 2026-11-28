@@ -55,6 +55,8 @@ The orchestrator, each task kind, and each reviewer can have up to three fallbac
 - If delegated work fails on a limit partway through, the orchestrator is told to say so and try the next fallback.
 - A failed orchestrator turn isn't retried for you. Your next message uses the fallback once T3 Code sees the limit or the fourth failure in a row.
 - A model skipped for failing is tried again an hour after its last failure. One successful run clears the count, and so does restarting T3 Code.
-- Messages T3 Code sends on its own, such as resuming after a limit, stay on the thread's current model.
+- On a thread in the mode, delegated-task wake-ups, scheduled messages, and messages from other agents also use the orchestrator, including returning to it once it can run again.
+- Resuming after a limit stays on the thread's current model. So do those automatic messages when they wait behind a running turn, or when no orchestrator model can run.
+- Some threads can't switch to another provider, and models they can't switch to are skipped. If that rules out the orchestrator and no fallback can take your message, you're asked to start a new thread.
 
 When nothing configured can run, a task kind is skipped and a review continues without that reviewer, and the orchestrator says so. For the orchestrator itself, if its models are only at their limits or failing, the message goes to the first of them so you can still try it; otherwise you can't send until one can run.

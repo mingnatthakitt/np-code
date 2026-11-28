@@ -255,6 +255,99 @@ it.effect.each([
     missing: true,
     expected: null,
   },
+  {
+    label: "its fallback on a thread that cannot leave the fallback's provider",
+    configured: true,
+    session: { instanceId: "codex", handoff: false },
+    expected: "fallback-model",
+  },
+  {
+    label: "the configured model on a thread that can hand off",
+    configured: true,
+    session: { instanceId: "codex", handoff: true },
+    expected: "configured-model",
+  },
+  {
+    label: "a refusal when the thread cannot leave its provider for any of them",
+    configured: true,
+    session: { instanceId: "opencode", handoff: false },
+    expected: null,
+    refusal: "Start a new thread.",
+  },
+  {
+    label: "a refusal when the thread's history is in another continuation group",
+    configured: true,
+    session: { instanceId: "claude_other", handoff: false },
+    expected: null,
+    refusal: "Start a new thread.",
+  },
+  {
+    label: "its fallback on a thread whose session is gone with no history to hand off",
+    configured: true,
+    detached: true,
+    expected: "fallback-model",
+  },
+  {
+    label: "its fallback, for a send naming no model on a thread in the mode",
+    configured: true,
+    unnamed: true,
+    stored: "configured-model",
+    limited: ["configured-model"],
+    expected: "fallback-model",
+  },
+  {
+    label: "the recovered model, for a send naming no model after a fallback stood in",
+    configured: true,
+    unnamed: true,
+    stored: "fallback-model",
+    expected: "configured-model",
+  },
+  {
+    label: "the recovered model, when only held messages wait",
+    configured: true,
+    unnamed: true,
+    stored: "fallback-model",
+    queued: { held: true },
+    expected: "configured-model",
+  },
+  {
+    label: "no model of its own, when queued behind another message",
+    configured: true,
+    unnamed: true,
+    stored: "fallback-model",
+    queued: { held: false },
+    expected: "unchanged",
+  },
+  {
+    label: "no model of its own, on a thread outside the mode",
+    configured: true,
+    unnamed: true,
+    expected: "unchanged",
+  },
+  {
+    label: "no model of its own, when resuming a run after a usage limit",
+    configured: true,
+    unnamed: true,
+    stored: "fallback-model",
+    resumes: true,
+    expected: "unchanged",
+  },
+  {
+    label: "no model of its own, when it drains a provider's buffered output",
+    configured: true,
+    unnamed: true,
+    stored: "fallback-model",
+    buffered: true,
+    expected: "unchanged",
+  },
+  {
+    label: "no model of its own, when no configured model can run",
+    configured: true,
+    unnamed: true,
+    stored: "fallback-model",
+    missing: true,
+    expected: "unchanged",
+  },
 ])("a Custom Orchestration send reaches the orchestrator as $label", (row) => {
   const orchestrator = {
     instanceId: ProviderInstanceId.make("claudeAgent"),
@@ -262,9 +355,21 @@ it.effect.each([
     options: [{ id: "effort", value: "high" }],
   };
   const fallback = { instanceId: ProviderInstanceId.make("codex"), model: "fallback-model" };
+  const threadId = ThreadId.make("thread:custom-orchestration");
+  const stored =
+    row.stored === undefined
+      ? { instanceId: ProviderInstanceId.make("codex"), model: "stale" }
+      : {
+          ...(row.stored === fallback.model ? fallback : orchestrator),
+          orchestration: "custom" as const,
+        };
+  // `claude_other` runs the orchestrator's harness with its history kept elsewhere.
+  const driverOf = (instanceId: string) =>
+    ProviderDriverKind.make(instanceId === "claude_other" ? "claudeAgent" : instanceId);
   const provider = (instanceId: ProviderInstanceId, model: string): ServerProvider => ({
     instanceId,
-    driver: ProviderDriverKind.make(instanceId),
+    driver: driverOf(instanceId),
+    continuation: { groupKey: `history:${instanceId}` },
     enabled: true,
     installed: true,
     version: "1.0.0",
@@ -296,11 +401,48 @@ it.effect.each([
         getThreadRecords: () =>
           Effect.succeed({
             thread: {
-              id: ThreadId.make("thread:custom-orchestration"),
+              id: threadId,
               projectId: ProjectId.make("project:custom-orchestration"),
               deletedAt: null,
-              modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "stale" },
+              modelSelection: stored,
+              activeProviderThreadId: row.session || row.queued ? "provider-thread" : null,
             },
+            runs:
+              row.session || row.detached || row.queued
+                ? [
+                    {
+                      id: "run:custom-orchestration",
+                      status: row.queued ? "queued" : "completed",
+                      queueHeld: row.queued?.held,
+                      providerThreadId: null,
+                    },
+                  ]
+                : [],
+            // A thread with history keeps its provider thread after the session detaches.
+            providerThreads:
+              row.session || row.queued
+                ? [
+                    {
+                      id: "provider-thread",
+                      appThreadId: threadId,
+                      providerSessionId: row.session ? "session" : null,
+                      providerInstanceId: stored.instanceId,
+                    },
+                  ]
+                : [],
+            providerSessions: row.session
+              ? [
+                  {
+                    id: "session",
+                    driver: driverOf(row.session.instanceId),
+                    providerInstanceId: row.session.instanceId,
+                    status: "ready",
+                    capabilities: {
+                      sessions: { supportsProviderSwitchingViaHandoff: row.session.handoff },
+                    },
+                  },
+                ]
+              : [],
           } as unknown as OrchestrationV2ThreadProjection),
         dispatch: (command) =>
           Effect.sync(() => {
@@ -325,6 +467,8 @@ it.effect.each([
         getProviders: Effect.succeed([
           provider(orchestrator.instanceId, orchestrator.model),
           provider(fallback.instanceId, fallback.model),
+          provider(ProviderInstanceId.make("opencode"), "other-model"),
+          provider(ProviderInstanceId.make("claude_other"), "other-model"),
         ]),
       }),
     ),
@@ -357,31 +501,50 @@ it.effect.each([
       threads.dispatch({
         type: "message.dispatch",
         commandId: CommandId.make("command:custom-orchestration"),
-        threadId: ThreadId.make("thread:custom-orchestration"),
+        threadId,
         messageId: MessageId.make("message:custom-orchestration"),
         text: "Think hard",
         attachments: [],
         // What the client last saw, since replaced in settings.
-        modelSelection: {
-          instanceId: ProviderInstanceId.make("codex"),
-          model: "stale",
-          orchestration: "custom",
-        },
+        ...(row.unnamed
+          ? {}
+          : {
+              modelSelection: {
+                instanceId: ProviderInstanceId.make("codex"),
+                model: "stale",
+                orchestration: "custom" as const,
+              },
+            }),
+        ...(row.resumes
+          ? { usageLimitContinuationOfRunId: RunId.make("run:custom-orchestration") }
+          : {}),
+        ...(row.buffered
+          ? {
+              notification: {
+                source: { kind: "background_task" as const },
+                outcome: "updated" as const,
+                summary: "Background activity updated",
+              },
+            }
+          : {}),
         dispatchMode: { type: "queue_after_active" },
-        createdBy: "user",
-        creationSource: "web",
+        createdBy: row.unnamed ? "agent" : "user",
+        creationSource: row.buffered ? "provider" : row.unnamed ? "server" : "web",
       }),
     );
 
     expect(sent._tag).toBe(row.expected === null ? "Failure" : "Success");
+    if (row.refusal !== undefined) expect(String(sent)).toContain(row.refusal);
     expect(received).toEqual(
       row.expected === null
         ? []
         : [
-            {
-              ...(row.expected === fallback.model ? fallback : orchestrator),
-              orchestration: "custom",
-            },
+            row.expected === "unchanged"
+              ? undefined
+              : {
+                  ...(row.expected === fallback.model ? fallback : orchestrator),
+                  orchestration: "custom",
+                },
           ],
     );
   }).pipe(Effect.provide(layerTest));

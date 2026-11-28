@@ -1,4 +1,10 @@
-import type { ModelSelection, ProjectId, ServerSettings } from "@t3tools/contracts";
+import type {
+  ModelSelection,
+  OrchestrationV2ThreadProjection,
+  ProjectId,
+  ServerProvider,
+  ServerSettings,
+} from "@t3tools/contracts";
 import {
   customOrchestrationModelProblem,
   type CustomOrchestrationModelProblem,
@@ -8,6 +14,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
 import type * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import { isActiveRun } from "./CommandPolicy.ts";
 import type * as ModelFailures from "./ModelFailures.ts";
 
 export type CustomOrchestrationProblem =
@@ -38,6 +45,60 @@ export const customOrchestrationAvailability = Effect.fn("customOrchestration.av
       failing(selection);
   },
 );
+
+/**
+ * Whether a thread that cannot hand off to another provider rules a model out. Mirrors
+ * `threadSupportsProviderHandoff` in client-runtime and the lock the web composer shows.
+ */
+export function customOrchestrationThreadLock(
+  projection: Pick<
+    OrchestrationV2ThreadProjection,
+    "thread" | "runs" | "providerThreads" | "providerSessions"
+  >,
+  providers: ReadonlyArray<ServerProvider>,
+): (selection: ModelSelection) => boolean {
+  const { thread, runs, providerThreads, providerSessions } = projection;
+  const activeRun = runs.findLast(isActiveRun);
+  const providerThreadId = activeRun?.providerThreadId ?? thread.activeProviderThreadId;
+  const attached =
+    providerThreads.find((candidate) => candidate.id === providerThreadId) ??
+    providerThreads.find(
+      (candidate) => candidate.appThreadId === thread.id && candidate.providerSessionId !== null,
+    );
+  const sessionId = attached?.providerSessionId ?? null;
+  const session =
+    sessionId === null
+      ? providerSessions.findLast(
+          (candidate) => candidate.status !== "stopped" && candidate.status !== "error",
+        )
+      : providerSessions.find((candidate) => candidate.id === sessionId);
+  const handsOff =
+    session !== undefined
+      ? session.capabilities.sessions.supportsProviderSwitchingViaHandoff
+      : activeRun === undefined &&
+        (thread.historyOrigin === "v1_import" ||
+          runs.length === 0 ||
+          // A detached session leaves the provider thread whose history a handoff reads.
+          providerThreads.some(
+            (candidate) =>
+              candidate.id === thread.activeProviderThreadId &&
+              candidate.appThreadId === thread.id &&
+              candidate.providerInstanceId === thread.modelSelection.instanceId,
+          ));
+  if (handsOff) return () => false;
+  const instanceId = session?.providerInstanceId ?? thread.modelSelection.instanceId;
+  const locked = providers.find((provider) => provider.instanceId === instanceId);
+  const driver: string = session?.driver ?? locked?.driver ?? instanceId;
+  const groupKey = locked?.continuation?.groupKey;
+  return (selection) => {
+    const target = providers.find((provider) => provider.instanceId === selection.instanceId);
+    return (
+      target !== undefined &&
+      (target.driver !== driver ||
+        (groupKey !== undefined && target.continuation?.groupKey !== groupKey))
+    );
+  };
+}
 
 /** What a turn on `running` needs to write its Custom Orchestration prompt. */
 export const customOrchestrationTurn = Effect.fn("customOrchestration.turn")(function* (
