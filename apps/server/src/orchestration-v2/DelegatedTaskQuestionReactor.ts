@@ -1,6 +1,7 @@
 import {
   CommandId,
   MessageId,
+  type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2RuntimeRequest,
   type OrchestrationV2Subagent,
@@ -35,6 +36,7 @@ const make = Effect.gen(function* () {
   const wakeParent = Effect.fnUntraced(function* (
     task: OrchestrationV2Subagent,
     request: OrchestrationV2RuntimeRequest,
+    parent: OrchestrationV2AppThread,
   ) {
     if (task.childThreadId === null) return;
     const key = `${task.threadId}:${request.id}`;
@@ -43,12 +45,17 @@ const make = Effect.gen(function* () {
       request.responseCapability.type === "message"
         ? `Delegated task ${task.id} asked a question and is still working.`
         : `Delegated task ${task.id} is blocked on a question and cannot continue until it is answered.`;
+    // Custom Orchestration promises that the user decides what a delegate is unsure about.
+    const answering =
+      parent.modelSelection.orchestration === "custom"
+        ? "Ask the user, then answer it with action respond. Answer it yourself only if the user has told you this thread may run unattended."
+        : "Answer it with action respond when the answer follows from the task or the user's instructions; otherwise ask the user, then answer it.";
     yield* engine.dispatch({
       type: "message.dispatch",
       commandId: CommandId.make(`server:delegated-task-question:${key}`),
       threadId: task.threadId,
       messageId: MessageId.make(`message:delegated-task-question:${key}`),
-      text: `${situation} Read it with t3_pending_request action read, threadId ${task.childThreadId}, and requestId ${request.id}. Answer it with action respond when the answer follows from the task or the user's instructions; otherwise ask the user, then answer it. If it is no longer pending, it was answered or dismissed.`,
+      text: `${situation} Read it with t3_pending_request action read, threadId ${task.childThreadId}, and requestId ${request.id}. ${answering} If it is no longer pending, it was answered or dismissed.`,
       notification: {
         source: { kind: "delegated_task", taskIds: [task.id], childThreadId: task.childThreadId },
         outcome: "updated",
@@ -121,7 +128,7 @@ const make = Effect.gen(function* () {
             ) {
               continue;
             }
-            yield* wakeParent(task, request).pipe(
+            yield* wakeParent(task, request, parent.thread).pipe(
               Effect.catchCause((cause) =>
                 Effect.logWarning("catching up a delegated task question failed", {
                   taskId: task.id,
@@ -215,7 +222,7 @@ const make = Effect.gen(function* () {
       ) {
         return;
       }
-      yield* wakeParent(task, request);
+      yield* wakeParent(task, request, parent.thread);
     },
     (effect, event) =>
       effect.pipe(

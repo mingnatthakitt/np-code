@@ -70,6 +70,24 @@ function orchestratorNote(
 
 const NEXT_TARGET = `If delegate_task refuses a target, or its task fails on a usage limit or an unavailable provider or model, or its tasks fail ${MAX_MODEL_FAILURES + 1} times in a row for any reason, tell the user which and why, then try the next target listed`;
 
+const DELEGATE_RULES =
+  "Do only this step. If you are unsure or something is ambiguous, do not guess: stop and end your reply with your questions. Otherwise end with a report of what you changed, what you decided or assumed, what you checked, and what is left.";
+
+/** What each turn of a thread delegated by a Custom Orchestration thread carries. */
+export const CUSTOM_ORCHESTRATION_DELEGATE_INSTRUCTIONS = [
+  "<t3_code_custom_orchestration>",
+  `An orchestrator delegated this work to you for the user. ${DELEGATE_RULES}`,
+  "</t3_code_custom_orchestration>",
+].join("\n");
+
+const CHECK_INS = [
+  "How you and your delegates check in, for all delegated work:",
+  `- Delegate one reviewable step per task. T3 Code gives a delegate_task thread on this machine these rules itself; put them in the brief for any other delegate, including one on a linked machine: "${DELEGATE_RULES}"`,
+  "- When a delegate's result arrives, tell the user which model did the step, what changed, what it assumed, and what is unchecked, before you start work that builds on it. Then carry on without waiting for approval.",
+  "- When you or a delegate are unsure what the user wants, ask the user. Do not answer a delegate's question yourself, even if another message says you may. Pass the user's answer back with `t3_pending_request` if the question is still pending, otherwise with `t3_thread_send` to the delegate's thread. Until then, do only work that does not depend on it.",
+  "- The exception: the user has told you themselves that this thread may run unattended, and has not taken it back. Then do not stop to ask: answer from the draft you discussed with them and their other instructions, and report each assumption. This approves nothing destructive or outward-facing that they have not asked for.",
+];
+
 /**
  * What each turn of a Custom Orchestration thread carries after the user's words, read from
  * settings as the turn starts so edits apply to the next one.
@@ -95,6 +113,7 @@ export function customOrchestrationInstructions(
     "The user chose Custom Orchestration: you are the orchestrator. Apply their settings below without being asked.",
     ...orchestratorNote(settings, turn),
     ...tasks,
+    ...CHECK_INS,
     "A plain request for a review is not a task kind: use your own harness's review command or skill, or review it yourself if it has none, and delegate nothing for it.",
     "</t3_code_custom_orchestration>",
   ].join("\n");
@@ -117,6 +136,8 @@ function commandPrompt(
     ),
     "2. After every reviewer has finished, check each finding against the source yourself, drop those that do not hold, and report one merged list that says which reviewers raised each, naming the model that actually ran.",
     `${NEXT_TARGET} for that reviewer. When none is left, go on without that reviewer. Never use a model that is not listed for the reviewer, or a native subagent. If delegate_task is missing or no reviewer can run, say so and stop.`,
+    ...CHECK_INS,
+    "For this command, report each finished reviewer in one line without its findings: the merged list, after you have checked it, is the report.",
     ...(instructions === "" ? [] : ["The user's instructions for this command:", instructions]),
     "</t3_code_custom_orchestration>",
     ...(request === "" ? [] : ["", request]),

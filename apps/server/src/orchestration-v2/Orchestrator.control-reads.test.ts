@@ -1490,6 +1490,23 @@ it.effect("wakes the parent once when its delegated task asks a question", () =>
       2,
     );
     yield* eventSink.write({ events: [parentCompleted] });
+    // Switching the parent to Custom Orchestration changes who the next wake says decides.
+    const { thread } = yield* projections.getThreadProjection(parentThreadId);
+    yield* eventSink.write({
+      events: [
+        {
+          id: EventId.make("event:question-parent-orchestrates"),
+          type: "thread.model-selection-updated",
+          threadId: parentThreadId,
+          providerInstanceId: thread.providerInstanceId,
+          occurredAt: now,
+          payload: {
+            ...thread,
+            modelSelection: { ...thread.modelSelection, orchestration: "custom" },
+          },
+        },
+      ],
+    });
     for (const state of ["disposed", "pending"] as const) {
       yield* eventSink.write({
         events: [
@@ -1521,6 +1538,15 @@ it.effect("wakes the parent once when its delegated task asks a question", () =>
       1,
     );
     assert.include(caughtUp[1]?.text, "is blocked on a question");
+    assert.include(caughtUp[0]?.text, "when the answer follows from the task");
+    assert.include(caughtUp[1]?.text, "Ask the user, then answer it");
+    // What a delegate's turn start reads to learn that an orchestrator delegated it.
+    const delegate = yield* projections.getThread(task.childThreadId!);
+    assert.deepInclude(delegate.lineage, { parentThreadId, relationshipToParent: "subagent" });
+    assert.equal(
+      (yield* projections.getThread(parentThreadId)).modelSelection.orchestration,
+      "custom",
+    );
     assert.isFalse(
       caughtUp.some((message) => message.text.includes(`requestId ${answered.payload.id}.`)),
     );

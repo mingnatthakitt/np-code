@@ -499,6 +499,8 @@ function makeLocalCommandHarness(input: {
   readonly scheduledTaskId?: ScheduledTaskId;
   /** The run uses Custom Orchestration, with an `/extreme-review` command in settings. */
   readonly customOrchestration?: boolean;
+  /** The thread was delegated by a parent that does or does not use Custom Orchestration. */
+  readonly delegatedBy?: "custom" | "plain" | "unreadable";
   readonly logoutFailure?: string;
   readonly openFailure?: unknown;
   readonly ensureThreadFailure?: unknown;
@@ -897,6 +899,15 @@ function makeLocalCommandHarness(input: {
             : {}),
         },
       ],
+    };
+  }
+  if (input.delegatedBy !== undefined) {
+    projection = {
+      ...projection,
+      thread: {
+        ...projection.thread,
+        lineage: { parentThreadId, relationshipToParent: "subagent", rootThreadId: parentThreadId },
+      },
     };
   }
   if (input.sideChat?.unsentResume) {
@@ -1431,6 +1442,18 @@ function makeLocalCommandHarness(input: {
         Layer.mock(ProjectionStore.ProjectionStoreV2)({
           getForkSourceRunIds: () => Effect.succeed(parentRecords.runs.map((run) => run.id)),
           getThreadRecords,
+          getThread: () =>
+            input.delegatedBy === "unreadable"
+              ? Effect.fail(
+                  new ProjectionStore.ProjectionStoreReadError({ threadId, cause: "gone" }),
+                )
+              : Effect.succeed({
+                  ...projection.thread,
+                  modelSelection: {
+                    ...run.modelSelection,
+                    ...(input.delegatedBy === "custom" ? { orchestration: "custom" as const } : {}),
+                  },
+                }),
           getTurnStartContext,
           getTurnItem: () => Effect.succeed(null),
           getRuntimeRecoveryProjection,
@@ -2527,6 +2550,27 @@ effectIt.effect.each([
       expect(sent === text).toBe(!routed);
       expect(sent.includes("<t3_code_custom_orchestration>")).toBe(routed);
       expect(sent.includes('"model":"reviewer-model"')).toBe(expanded);
+    }),
+);
+
+effectIt.effect.each([
+  { delegatedBy: "custom", text: "Do the step", told: true },
+  { delegatedBy: "plain", text: "Do the step", told: false },
+  { delegatedBy: "custom", text: "/code-review", told: false },
+  { delegatedBy: "unreadable", text: "Do the step", told: false },
+] as const)(
+  "a delegate of Custom Orchestration is told to ask and report: %j",
+  ({ delegatedBy, text, told }) =>
+    Effect.gen(function* () {
+      const harness = makeLocalCommandHarness({
+        text,
+        delegatedBy,
+        sideChat: { contextRun: "delivered" },
+      });
+      harness.tryHandlePromptCommand.mockReturnValue(Effect.succeed(false));
+      yield* harness.start;
+      const sent = harness.startTurn.mock.calls[0]![0].message.text;
+      expect(sent.includes("do not guess")).toBe(told);
     }),
 );
 

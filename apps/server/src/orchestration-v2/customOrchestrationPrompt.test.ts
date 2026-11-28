@@ -81,8 +81,21 @@ describe("customOrchestrationInstructions", () => {
   it("keeps the review rule when no task kinds are configured", () => {
     const text = customOrchestrationInstructions({ ...settings, tasks: [] }, turn());
 
-    expect(text).not.toContain("delegate_task");
+    expect(text).not.toContain('"providerInstanceId"');
     expect(text).toContain("delegate nothing for it");
+  });
+
+  it("has every delegate told to ask rather than guess, and to report", () => {
+    for (const text of [
+      customOrchestrationInstructions({ ...settings, tasks: [] }, turn()),
+      expandCustomOrchestrationCommand("/extreme-review", settings, turn()),
+    ]) {
+      expect(text).toContain("including one on a linked machine");
+      expect(text).toContain("do not guess: stop and end your reply with your questions");
+      expect(text).toContain("this thread may run unattended");
+      expect(text).toContain("`t3_pending_request`");
+      expect(text).toContain("`t3_thread_send`");
+    }
   });
 
   it("offers only fallbacks while a model is unavailable, and has the user told", () => {
@@ -139,6 +152,7 @@ describe("expandCustomOrchestrationCommand", () => {
     expect(text).toContain('"model":"first-model"');
     expect(text).toContain('"model":"second-model"');
     expect(text).toContain("Focus on data loss.");
+    expect(text).toContain("the merged list, after you have checked it, is the report");
     expect(text).toMatch(/\n\nthe auth change\nespecially refresh$/u);
     expect(text?.startsWith("/")).toBe(false);
   });

@@ -50,6 +50,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { customOrchestrationTurn } from "./customOrchestrationModels.ts";
 import {
+  CUSTOM_ORCHESTRATION_DELEGATE_INSTRUCTIONS,
   customOrchestrationInstructions,
   expandCustomOrchestrationCommand,
 } from "./customOrchestrationPrompt.ts";
@@ -1303,15 +1304,30 @@ export const layer: Layer.Layer<
         session.driver === "claudeAgent" ||
         session.providerSession.capabilities.turns.supportsNativeGoals === true;
       const goalCommand = goalDriver && parseGoalCommand(providerMessage) !== null;
-      // A command must stay the whole prompt, and an expanded one already names its models.
+      // A command must stay the whole prompt.
+      const command = slashCommand || goalCommand || isProviderCommand(providerMessage);
+      const { parentThreadId, relationshipToParent } = projection.thread.lineage;
+      // The server tells delegates the rules itself, so they don't depend on the orchestrator.
+      // A structured result has no room for a delegate's questions or report.
+      const delegatedByCustomOrchestration =
+        !command &&
+        run.outputSchema === undefined &&
+        relationshipToParent === "subagent" &&
+        parentThreadId !== null &&
+        // An unreadable parent must not stop an ordinary delegate from starting.
+        (yield* projectionStore.getThread(parentThreadId).pipe(
+          Effect.map((parent) => parent.modelSelection.orchestration === "custom"),
+          Effect.orElseSucceed(() => false),
+        ));
+      // An expanded custom command already names its models.
+      const instructions =
+        orchestration !== undefined && customCommandText === undefined
+          ? customOrchestrationInstructions(orchestration.settings, orchestration.turn)
+          : orchestration === undefined && delegatedByCustomOrchestration
+            ? CUSTOM_ORCHESTRATION_DELEGATE_INSTRUCTIONS
+            : undefined;
       const routedText =
-        orchestration === undefined ||
-        customCommandText !== undefined ||
-        slashCommand ||
-        goalCommand ||
-        isProviderCommand(providerMessage)
-          ? messageText
-          : `${messageText}\n\n${customOrchestrationInstructions(orchestration.settings, orchestration.turn)}`;
+        command || instructions === undefined ? messageText : `${messageText}\n\n${instructions}`;
       // Part of the user text, so every way a turn starts carries it, after the user's own words.
       const userText =
         run.outputSchema === undefined || goalCommand || isProviderCommand(providerMessage)

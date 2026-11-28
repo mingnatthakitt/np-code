@@ -34,6 +34,14 @@ In **Settings → Orchestration** (web and desktop, including a phone browser), 
 
 Then choose **Custom Orchestration** in the model picker. Picking a model there again leaves the mode. The native mobile app doesn't offer Custom Orchestration, and changing the model or its settings there can take a thread out of it.
 
+### Check-ins
+
+- The orchestrator hands out one step at a time and tells each model to ask instead of guessing. Before building on a finished step, it tells you what changed, what was assumed, and what is unchecked, then carries on without waiting. Steps that don't depend on each other may be reported together.
+- When a model is unsure what you want, the orchestrator asks you and passes your answer back.
+- To let it work without asking, say in the chat that the thread may run unattended. It then answers from the draft you discussed and lists what it assumed. To end it, tell it to check with you again. This doesn't change the thread's [permission mode](./permission-modes.md).
+
+These are instructions to the models, so a model can still miss them. T3 Code adds the ask-and-report rules for delegates on this machine. A delegate on a [linked machine](./remote-access.md#link-another-environment) gets them only if the orchestrator passes them on.
+
 ### Review
 
 - Asking for a review in your own words uses the orchestrator's own review command, or the orchestrator reviews the work itself if its harness has none. Nothing is delegated.
