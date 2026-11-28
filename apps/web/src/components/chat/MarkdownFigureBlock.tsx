@@ -86,7 +86,7 @@ export function MarkdownFigureBlock({
   const showFigure = !showCode && code.trim().length > 0;
   if (showFigure && isStreaming) {
     return (
-      <div className="my-[0.65rem] flex h-24 items-center justify-center rounded-2xl border border-border/70 text-muted-foreground text-xs">
+      <div className="my-[0.65rem] flex h-24 items-center justify-center rounded-xl border border-border/70 text-muted-foreground text-xs">
         {gt("Drawing figure…")}
       </div>
     );
