@@ -54,6 +54,11 @@ import { formatThreadLink } from "@t3tools/shared/threadLinks";
 import { buildCodexAdditionalContext } from "../../apps/server/src/provider/CodexDeveloperInstructions.ts";
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
 import { makeSideChatContext } from "../../apps/server/src/orchestration-v2/ContextHandoffService.ts";
+import {
+  customOrchestrationInstructions,
+  expandCustomOrchestrationCommand,
+} from "../../apps/server/src/orchestration-v2/customOrchestrationPrompt.ts";
+import { withVisualReplyInstructions } from "../../apps/server/src/orchestration-v2/visualReply.ts";
 import { withInlineContext } from "../../apps/server/src/orchestration-v2/ContextHandoffDelivery.ts";
 import { AttachmentToolkit } from "../../apps/server/src/mcp/toolkits/attachment/tools.ts";
 import { DeviceToolkit } from "../../apps/server/src/mcp/toolkits/device/tools.ts";
@@ -356,6 +361,13 @@ export const McpToolUseCase = Schema.Struct({
     forge: Schema.optional(Schema.Boolean),
     /** delegate_task `role` for a delegated child. T3 builds the child's first message from it. */
     delegateRole: Schema.optional(OrchestratorMcpTaskRole),
+    /** The user turned on visual replies for `prompt`, so T3 adds its figure guide. */
+    visualReply: Schema.optional(Schema.Boolean),
+    /**
+     * The thread is in Custom Orchestration with these settings: T3 adds its instructions to
+     * `prompt`, or sends a review command's prompt in its place. Every model can run.
+     */
+    customOrchestration: Schema.optional(Contracts.CustomOrchestrationSettings),
     context: Schema.optional(Schema.String),
     priorTurns: Schema.optional(
       Schema.Array(
@@ -1186,6 +1198,26 @@ const loadTools = (tools: Array<ApiTool>, id: string, found: ReadonlyArray<ApiTo
   return { type: "tool_result", tool_use_id: id, content };
 };
 
+/** `projected`, the case's prompt, as T3 sends it: the server's added text in the server's order. */
+const withTurnInstructions = ({ id, setup, prompt }: McpToolUseCase, projected: string) => {
+  const { visualReply, customOrchestration: settings } = setup;
+  const running = settings?.orchestrator?.modelSelection;
+  if (settings !== undefined && running === undefined) {
+    throw new Error(`${id}: customOrchestration needs an orchestrator.`);
+  }
+  const turn = running === undefined ? undefined : { running, problemOf: () => null };
+  const command =
+    settings && turn ? expandCustomOrchestrationCommand(prompt, settings, turn) : undefined;
+  const text = withVisualReplyInstructions(
+    { role: "user", text: prompt, context: { version: 1, records: [], visualReply } },
+    command ?? projected,
+    command !== undefined,
+  );
+  return settings && turn && command === undefined
+    ? `${text}\n\n${customOrchestrationInstructions(settings, turn)}`
+    : text;
+};
+
 /** Messages for a case: reminders, context, prior turns with real tool blocks, then the prompt. */
 export const buildMessages = (sample: Sample) => {
   const { testCase, base, tools } = sample;
@@ -1261,8 +1293,8 @@ export const buildMessages = (sample: Sample) => {
     testCase.promptContext === undefined
       ? testCase.prompt
       : projectComposerContextForProvider({ text: testCase.prompt, ...testCase.promptContext });
-  const prompt =
-    sideChatContext === undefined ? userText : withInlineContext(sideChatContext, userText);
+  const sent = withTurnInstructions(testCase, userText);
+  const prompt = sideChatContext === undefined ? sent : withInlineContext(sideChatContext, sent);
   const childPrompt = () => taskPrompt({ task: prompt, role: delegateRole });
   if (testCase.prompt !== "")
     push("user", text(role === "delegated-child" ? childPrompt() : prompt));
