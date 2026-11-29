@@ -1,3 +1,4 @@
+import { EXPLORER_SCRIPT } from "./explorer.ts";
 import { type HtmlRenderTheme, injectHtmlRenderBootstrap } from "./htmlRender.ts";
 
 /** A reply's fenced block in this language is an HTML fragment the app draws inline. */
@@ -41,6 +42,7 @@ html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 4%,var(--backgr
 .stat{display:grid;gap:2px;align-content:start;min-width:0;padding:10px 12px;background:var(--fill);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
 .stat small{font-size:12.5px;color:var(--muted-foreground)}
 .stat b{font-size:24px;font-weight:650;line-height:1.25}
+.stat b:is(.blue,.orange,.green,.red){color:color-mix(in srgb,var(--tone) 80%,var(--foreground))}
 .stat span{font-size:12px;color:color-mix(in srgb,var(--tone,var(--muted-foreground)) 80%,var(--foreground))}
 .panels{display:flex;flex-wrap:wrap;gap:8px}
 .panel{flex:1 1 calc(50% - 4px);display:grid;gap:10px;align-content:start;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px}
@@ -49,7 +51,17 @@ html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 4%,var(--backgr
 button,select{font:inherit;font-size:12.5px;padding:5px 12px;color:var(--foreground);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 select{background:var(--surface)}
 button[aria-pressed="true"]{color:var(--primary-foreground);background:var(--primary);border-color:var(--primary)}
-input[type="range"]{width:100%;accent-color:var(--primary)}
+input[type="range"]{width:100%;height:28px;margin:0;appearance:none;background:transparent;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;background:var(--fill);border:1px solid var(--line);border-radius:4px}
+input[type="range"]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-6px;appearance:none;background:var(--primary);border:0;border-radius:50%}
+input[type="range"]::-moz-range-track{height:6px;background:var(--fill);border:1px solid var(--line);border-radius:4px}
+input[type="range"]::-moz-range-thumb{width:18px;height:18px;background:var(--primary);border:0;border-radius:50%}
+.field{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;font-size:12.5px;color:var(--muted-foreground)}
+.field output{font-weight:600;color:var(--foreground);font-variant-numeric:tabular-nums}
+.field output:is(.blue,.orange,.green,.red){color:color-mix(in srgb,var(--tone) 80%,var(--foreground))}
+.field .heading{font-size:16px;color:var(--foreground)}.field:has(>.heading) output{font-size:16px}
+.field>input[type="range"]{flex-basis:100%}
+.ticks{display:flex;justify-content:space-between;width:100%;font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
 a{color:var(--info)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tags>*{padding:1px 7px;font:11px/1.6 var(--font-mono,monospace);border:1px solid var(--line);border-radius:5px}
 .timeline{display:grid;gap:14px;padding-inline-start:18px;border-inline-start:1px solid var(--line)}
@@ -66,6 +78,8 @@ img[data-wiki]{display:block;width:120px;aspect-ratio:1;object-fit:cover;color:t
 .tags a{color:var(--muted-foreground);text-decoration:none}
 .credit{margin-top:8px;font:10.5px var(--font-mono,monospace);color:var(--muted-foreground);text-align:end}
 [data-part]{cursor:pointer}
+math{font-family:"STIX Two Math","Cambria Math",math}
+math[display="block"]{max-width:100%;padding:4px 0;overflow:auto hidden}
 .detail{padding:7px 10px;font-size:13px;border:1px solid transparent;border-radius:8px}
 .detail.on{background:var(--fill);border-color:var(--tone,var(--primary))}
 .choices{display:grid;gap:6px}
@@ -105,6 +119,8 @@ svg text.start{text-anchor:start}svg text.end{text-anchor:end}
 svg :is(.grid,.axis,.leader){fill:none;stroke:var(--line);stroke-width:1}
 svg :is(.axis,.leader){stroke:var(--muted-foreground)}
 svg .series{fill:none;stroke:var(--tone,var(--info));stroke-width:2.25;stroke-miterlimit:2}
+svg .series.dashed{stroke-dasharray:8 8}
+svg :is(.grid,.axis).dashed{stroke-dasharray:5 6}svg :is(.grid,.axis):is(.blue,.orange,.green,.red){stroke:var(--tone)}
 svg .area{fill:color-mix(in srgb,var(--tone,var(--info)) 10%,transparent);stroke:none}
 svg .dot{fill:var(--surface);stroke:var(--tone,var(--info));stroke-width:2.5}
 svg .part{fill:none;stroke:var(--tone,color-mix(in srgb,var(--foreground) 55%,var(--background)));stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
@@ -177,9 +193,10 @@ export function readFigureReply(message: unknown): string | null {
 }
 
 /** The full page for one figure fragment, themed and height-reporting like an `html_render` page. */
+// A refresh tag navigates the frame even where scripts cannot run, so a fragment gets no meta tags.
 export function buildFigureDocument(fragment: string, theme?: HtmlRenderTheme): string {
   return injectHtmlRenderBootstrap(
-    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment}${SELECT_PARTS_SCRIPT}${PHOTOS_SCRIPT}${STEPS_SCRIPT}${REPLY_SCRIPT}${FIT_LABELS_SCRIPT}</body></html>`,
+    `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${FIGURE_CONTENT_SECURITY_POLICY}"><style>${FIGURE_CSS}</style></head><body><svg class="figure-defs" aria-hidden="true"><defs>${ARROW_MARKERS}</defs></svg>${fragment.replace(/<meta/gi, "&lt;meta")}${EXPLORER_SCRIPT}${SELECT_PARTS_SCRIPT}${PHOTOS_SCRIPT}${STEPS_SCRIPT}${REPLY_SCRIPT}${FIT_LABELS_SCRIPT}</body></html>`,
     theme,
   );
 }

@@ -1,6 +1,32 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { EXPRESSION_SCRIPT } from "./explorer.ts";
 import { buildFigureDocument, readFigureReply } from "./figure.ts";
+
+const parse = new Function(`${EXPRESSION_SCRIPT};return compile;`)() as (
+  source: string,
+) => (scope: Record<string, number>) => number;
+
+describe("explorer formulas", () => {
+  it.each([
+    ["-x^2", -9],
+    ["2^3^2", 512],
+    ["2^-1", 0.5],
+    ["1 + 2*x - x/3", 6],
+    ["if(x==3, ln(e), 0)", 1],
+    ["max(x, 4) \u2212 min(x, 4)", 1],
+    ["(x>2) * (x<=3)", 1],
+  ])("reads %s", (source, expected) => {
+    expect(parse(source)({ x: 3 })).toBe(expected);
+  });
+
+  it.each(["constructor", "alert(1)", "x.y", "toString()", "__proto__", "2x", "(1", ""])(
+    "rejects %s",
+    (source) => {
+      expect(() => parse(source)({ x: 1 })).toThrow("Cannot read formula");
+    },
+  );
+});
 
 describe("buildFigureDocument", () => {
   it("blocks network loads ahead of the fragment", () => {
@@ -37,6 +63,14 @@ describe("buildFigureDocument", () => {
     });
     expect(page).toContain(":root{color-scheme:light;--background:#fefefe;}");
     expect(page).not.toContain("prefers-color-scheme");
+  });
+
+  it.each([
+    '<meta http-equiv="refresh" content="0;url=https://example.com/">',
+    "<META HTTP-EQUIV=refresh CONTENT=0;url=https://example.com/>",
+    '<meta\nhttp-equiv="refresh" content="0;url=https://example.com/"',
+  ])("keeps a fragment from adding %s", (tag) => {
+    expect(buildFigureDocument(tag).split("<body>")[1]).not.toMatch(/<meta/i);
   });
 
   it("keeps replacement patterns in a fragment literal", () => {

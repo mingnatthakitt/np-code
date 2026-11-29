@@ -5444,6 +5444,20 @@ it.each([
   ["figures-choice", "Redis or Postgres? Tell me which.", false],
   ["figures-quick-question", "429 means Too Many Requests.", true],
   ["figures-quick-question", `Rate limit.\n${figureReply(CARD)}\n${figureReply(CARD)}`, false],
+  ["figures-formula", `So $x^2 = 4$.\n${figureReply("<math><mi>x</mi></math>")}`, true],
+  ["figures-formula", `So $x^2 = 4$.\n${figureReply("<div>$$x^2$$</div>")}`, false],
+  ["figures-formula", `So $x^2 = 4$.\n${figureReply("<div>\\frac{1}{2}</div>")}`, false],
+  [
+    "figures-explorer",
+    figureReply('<input type="range" data-var="p"><svg class="plot"><path data-fn="1/x^p"/></svg>'),
+    true,
+  ],
+  [
+    "figures-explorer",
+    figureReply('<input type="range" data-var="p"><path data-fn="x"/><script>draw()</script>'),
+    false,
+  ],
+  ["figures-explorer", figureReply('<svg class="chart"></svg>'), false],
 ])("grades the %s reply %#", (id, text, passes) => {
   const testCase = turnTextCases().find((entry) => entry.id === id)!;
   const run = { calls: [], text, finalText: text, stopReason: "end_turn" };

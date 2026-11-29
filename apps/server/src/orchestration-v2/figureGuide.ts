@@ -15,6 +15,7 @@ export const FIGURE_GUIDE = `Answer this message visually, with figures drawn in
 - Give the central mechanism of the answer this kind of diagram.
 - At most one table in a reply.
 - Keep prose under about 900 words even for a deep explanation. Do not repeat in prose what a figure shows. Keep formulas to the one or two that matter.
+- Write formulas in the prose as LaTeX: $x^2$ inline, or a line of $$ above and below. A figure cannot draw LaTeX: inside one, write HTML formulas as <math> (MathML) and SVG text in plain characters such as x², √ and Σ.
 - Figures hold short labels and values, plus at most one one-line caption per panel. Explanations go in prose.
 - Match the figure to the subject: amounts or trends get a chart, a trip or schedule a timeline, several real places or programs to compare a photo list, a physical thing a labelled drawing, a process or design a diagram with connectors, a walkthrough steps, metrics watched together a dashboard, and a choice for the reader option cards.
 - Use real names, numbers and examples from your sources. Label made-up examples as illustrative.
@@ -26,7 +27,7 @@ A stylesheet is already loaded. Use its classes; add a <style> only for layout i
 - HTML layout: .node (add a tone or outline; <small> for a second line), .stack, .row (equal columns), .flow with <span class="arrow"></span>, <div class="down"></div> between stacked steps. Use these only for simple linear sequences.
 - Token or item states: <div class="row"><div class="chip green">The</div><div class="chip red">dog</div><div class="chip skip">on</div></div>. green and red add a check or cross.
 - Bars: <div class="bar"><span>label</span><i style="--value:72%"></i><b>72%</b></div>
-- .controls with <button aria-pressed="true">, and input[type=range], only when change over time or a parameter is the idea. Outside steps, quizzes and <details>, everything essential shows without interaction.
+- Sliders and parameter buttons only inside an explorer (see Explorers). Outside explorers, steps, quizzes and <details>, everything essential shows without interaction.
 
 ## Interaction
 The app runs these; write no script for them.
@@ -65,6 +66,23 @@ Example: one shared stage feeding outputs that depend on each other.
 ## Charts
 - A few amounts to compare: .bar rows, --value as a share of the largest.
 - Trends and relationships: <svg class="chart" viewBox="0 0 680 H">, plot from x 90 to 650. Compute every point from the data (a taller value has a smaller y). <line class="grid"/> or <line class="axis"/>, y values as <text class="sub end" x="78">, at most 7 x labels, <path class="series blue"/>, <circle class="dot blue" r="5"/>, <path class="area blue"/>. Name the unit, add a legend for 2 or 3 series, and put exact values on the points that matter.
+
+## Explorers
+When a parameter is the idea (a function, a limit, a rate), draw an explorer. The app draws its axes and curve and updates it; write no script and no coordinates.
+\`\`\`figure
+<div class="card explorer">
+  <div class="field"><div class="heading">Area under 1/x^p</div><output>p = <span data-value="p"></span></output></div>
+  <div class="controls"><button data-set="p=1">1/x</button><button data-set="p=2" aria-pressed="true">1/x²</button></div>
+  <svg class="plot" data-xrange="1 20" data-yrange="0 1"><path class="area green" data-fn="1/x^p" data-to="b"/><path class="series blue" data-fn="1/x^p"/><path class="series orange dashed" data-x="b"/></svg>
+  <label class="field"><span>Upper limit b</span><output data-value="b" data-digits="1"></output><input type="range" data-var="b" min="1" max="20" step="0.1" value="10"></label>
+  <div class="stats"><div class="stat"><small>Area</small><b data-value="if(p==1, ln(b), (1-b^(1-p))/(p-1))" data-digits="4"></b></div></div>
+  <div class="field"><span>As b grows without limit</span><output class="red" data-when="p<=1">diverges</output><output class="green" data-when="p>1">converges</output></div>
+</div>
+\`\`\`
+- Formulas use + - * / ^, parentheses, comparisons, pi, e, sin cos tan asin acos atan exp ln log10 sqrt abs min max and if(test, a, b). Write every * (2*x, not 2x). x is the horizontal value in data-fn.
+- A range input with data-var sets a variable and a button with data-set picks a case. For a logarithmic slider, put data-let="b=10^s" on the explorer and slide s. <div class="ticks"> with evenly spaced <span> values may sit under a slider.
+- In svg.plot, give both ranges as numbers. A path with data-fn is a curve, or with class area a shaded region from data-from to data-to. A path with only data-x or data-y is a vertical or horizontal line (class axis dashed for a fixed reference). <text class="sub" data-x data-y> labels a point.
+- data-value shows a formula's result in any element, including a MathML <mn>. data-when shows an element only while its test holds.
 
 ## Dashboards
 - A dashboard is a single card with its charts inside it: a .title naming the subject and period, a .stats row of 2 to 4 tiles, then .panels. This card may hold several ideas.
