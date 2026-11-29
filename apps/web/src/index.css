@@ -1784,6 +1784,33 @@ body {
   padding-right: var(--desktop-window-right-resize-inset);
 }
 
+/* Installed iOS web apps can report viewport units taller than the window, which
+   pushes the composer off screen, so size the shell from its containing block.
+   The fixed, opaque #root also gives WebKit a colour to extend behind the status
+   bar instead of blurring the content under it. */
+@media (display-mode: standalone) and (pointer: coarse) {
+  html,
+  body {
+    height: 100%;
+    min-height: 0;
+  }
+
+  #root {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    background-color: var(--background);
+  }
+
+  /* In `base` so that !important here beats the important `h-dvh!` utility. */
+  @layer base {
+    #root :is([data-slot="sidebar-wrapper"], [data-slot="sidebar-inset"], .h-dvh, .h-svh) {
+      height: 100% !important;
+      min-height: 0 !important;
+    }
+  }
+}
+
 .electron-windows {
   --desktop-window-right-resize-inset: 6px;
 }
