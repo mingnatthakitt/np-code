@@ -12,9 +12,8 @@ export function ComposerCustomOrchestrationRow(props: {
   const gt = useGT();
   const description =
     props.orchestratorName === null
-      ? gt("Set up in Settings → Orchestration")
-      : (props.blockReason ??
-        gt("{model} delegates by your settings", { model: props.orchestratorName }));
+      ? gt`Set up in Settings → Orchestration`
+      : (props.blockReason ?? gt`${{ model: props.orchestratorName }} delegates by your settings`);
   return (
     <div className="border-t border-border/70 px-2 py-1.5">
       <button
@@ -51,7 +50,7 @@ export function ComposerCustomOrchestrationColumn(props: {
     <>
       <div className="shrink-0 px-3 pt-2.5">
         <div className="flex h-8.25 -translate-y-px items-center border-b border-border/70 pb-1.5 text-muted-foreground text-sm">
-          {gt("Orchestrator")}
+          {gt`Orchestrator`}
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-3 pt-2.5 pb-2 text-sm">

@@ -51,7 +51,7 @@ export function RemoveT3ConnectEnvironmentDialog({
       <T>np-code Connect settings</T>
     </InlineButton>
   ) : (
-    gt("np-code Connect settings")
+    gt`np-code Connect settings`
   );
 
   return (
@@ -79,7 +79,7 @@ export function RemoveT3ConnectEnvironmentDialog({
                   in <Var>{accountPageLink}</Var> to free it.
                 </T>
               ) : shown.registration === "unregistered" ? (
-                gt("It's no longer on your np-code Connect account.")
+                gt`It's no longer on your np-code Connect account.`
               ) : (
                 <T>
                   This doesn't change your np-code Connect account. To deregister it there, use{" "}

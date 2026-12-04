@@ -13,7 +13,7 @@ import {
   resolveCustomOrchestrationModel,
   type CustomOrchestrationModelProblem,
 } from "@t3tools/shared/customOrchestration";
-import { msg } from "gt-react";
+import { msg, part, plural } from "gt-react";
 import { useSyncExternalStore } from "react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
@@ -40,13 +40,13 @@ export function orchestrationProblemText(
 ): string {
   switch (problem.kind) {
     case "provider":
-      return resolve(msg("The provider of {model} is unavailable.", { model }));
+      return resolve(msg`The provider of ${{ model }} is unavailable.`);
     case "model":
-      return resolve(msg("{model} is unavailable.", { model }));
+      return resolve(msg`${{ model }} is unavailable.`);
     case "limit":
-      return resolve(msg("{model} is at its usage limit.", { model }));
+      return resolve(msg`${{ model }} is at its usage limit.`);
     case "locked":
-      return resolve(msg("This thread cannot switch to {model}.", { model }));
+      return resolve(msg`This thread cannot switch to ${{ model }}.`);
     case "disabled":
       return problem.reason;
   }
@@ -150,12 +150,7 @@ export function composerOrchestrator(input: {
           )
         : primaryProblem?.kind === "model"
           ? resolve(
-              msg(
-                "The orchestrator model {model} is unavailable. Check Settings → Orchestration.",
-                {
-                  model: primary.model,
-                },
-              ),
+              msg`The orchestrator model ${{ model: primary.model }} is unavailable. Check Settings → Orchestration.`,
             )
           : resolve(
               msg("The orchestrator's provider is unavailable. Check Settings → Orchestration."),
@@ -190,9 +185,13 @@ export function withCustomOrchestrationCommands(
     .map((command) => ({
       name: command.name,
       description: resolve(
-        msg("{count, plural, one {Review by {count} model} other {Review by {count} models}}", {
-          count: command.reviewers.length,
-        }),
+        msg`${plural(
+          { count: command.reviewers.length },
+          {
+            one: part`Review by ${{ count: command.reviewers.length }} model`,
+            other: part`Review by ${{ count: command.reviewers.length }} models`,
+          },
+        )}`,
       ),
     }));
   if (custom.length === 0) return providerCommands;

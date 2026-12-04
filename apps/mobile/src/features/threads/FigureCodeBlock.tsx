@@ -143,7 +143,7 @@ export function FigureCodeBlock(props: {
     return (
       <View style={[styles.pending, { borderColor: textStyle.dividerColor }]}>
         <Text style={{ color: secondaryColor, fontSize: textStyle.fontSize * 0.85 }}>
-          {gt("Drawing figure…")}
+          {gt`Drawing figure…`}
         </Text>
       </View>
     );
@@ -153,13 +153,13 @@ export function FigureCodeBlock(props: {
       <View style={styles.actions}>
         <CodeBlockHeaderButton
           icon={showCode ? "chart.bar.xaxis" : "chevron.left.forwardslash.chevron.right"}
-          label={showCode ? gt("Show figure") : gt("Show code")}
+          label={showCode ? gt`Show figure` : gt`Show code`}
           textStyle={textStyle}
           onPress={() => setShowCode((value) => !value)}
         />
         <CodeBlockHeaderButton
           icon="doc.on.doc"
-          label={gt("Copy code")}
+          label={gt`Copy code`}
           textStyle={textStyle}
           onPress={() => copyTextWithHaptic(code)}
         />
@@ -178,7 +178,7 @@ export function FigureCodeBlock(props: {
           </Text>
         </ScrollView>
       ) : (
-        <FigureWebView code={code} title={gt("Figure")} onReply={props.onReply} />
+        <FigureWebView code={code} title={gt`Figure`} onReply={props.onReply} />
       )}
     </View>
   );

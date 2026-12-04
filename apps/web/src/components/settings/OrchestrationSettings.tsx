@@ -152,9 +152,9 @@ function EnvironmentOrchestration({
           triggerAriaLabel={label}
           // The picker would otherwise stand another model's name in for one it cannot find.
           {...(selection === null
-            ? { triggerLabel: gt("Choose model") }
+            ? { triggerLabel: gt`Choose model` }
             : unavailable
-              ? { triggerLabel: gt("{model} (Unavailable)", { model: selection.model }) }
+              ? { triggerLabel: gt`${{ model: selection.model }} (Unavailable)` }
               : {})}
           onOpenProviderSetup={(instanceId: ProviderInstanceId) => {
             void navigate({ to: "/settings/providers", search: { environmentId, instanceId } });
@@ -201,7 +201,7 @@ function EnvironmentOrchestration({
     );
     const [standIn] = usable;
     const outcome = standIn
-      ? gt("Using {model} for now.", { model: orchestrationModelName(entries, standIn) })
+      ? gt`Using ${{ model: orchestrationModelName(entries, standIn) }} for now.`
       : nothingCanRun;
     return `${reason} ${outcome}`;
   };
@@ -216,18 +216,16 @@ function EnvironmentOrchestration({
         // oxlint-disable-next-line react/no-array-index-key -- fallbacks have no identity besides their order
         <div key={index} className="flex flex-wrap items-center gap-2">
           <span className="me-auto text-xs text-muted-foreground">
-            {gt("Fallback {number}", { number: index + 1 })}
+            {gt`Fallback ${{ number: index + 1 }}`}
           </span>
           {removableModel(
-            modelControl(
-              fallback,
-              gt("Fallback {number} for {name}", { number: index + 1, name }),
-              (next) => onChange(entry.fallbacks.map((other, at) => (at === index ? next : other))),
+            modelControl(fallback, gt`Fallback ${{ number: index + 1 }} for ${{ name }}`, (next) =>
+              onChange(entry.fallbacks.map((other, at) => (at === index ? next : other))),
             ),
             <Button
               size="icon-xs"
               variant="ghost-muted"
-              aria-label={gt("Remove fallback {number} for {name}", { number: index + 1, name })}
+              aria-label={gt`Remove fallback ${{ number: index + 1 }} for ${{ name }}`}
               onClick={() => onChange(entry.fallbacks.filter((_, at) => at !== index))}
             >
               <XIcon className="size-3.5" />
@@ -236,7 +234,7 @@ function EnvironmentOrchestration({
         </div>
       ))}
       {entry.fallbacks.length < CUSTOM_ORCHESTRATION_MAX_FALLBACKS
-        ? addButton(gt("Add fallback"), entry.fallbacks.length, (fallback) =>
+        ? addButton(gt`Add fallback`, entry.fallbacks.length, (fallback) =>
             onChange([...entry.fallbacks, fallback]),
           )
         : null}
@@ -251,7 +249,7 @@ function EnvironmentOrchestration({
         ...config.tasks,
         {
           id: randomUUID(),
-          name: gt("New task kind"),
+          name: gt`New task kind`,
           description: "",
           modelSelection,
           fallbacks: [],
@@ -288,16 +286,16 @@ function EnvironmentOrchestration({
     const problem = customOrchestrationCommandNameProblem(name);
     const reason =
       problem === "too-long" || name.length > CUSTOM_ORCHESTRATION_NAME_MAX_LENGTH
-        ? gt("Use {count} characters or fewer.", { count: CUSTOM_ORCHESTRATION_NAME_MAX_LENGTH })
+        ? gt`Use ${{ count: CUSTOM_ORCHESTRATION_NAME_MAX_LENGTH }} characters or fewer.`
         : problem === "reserved"
-          ? gt("/{name} is already a command.", { name })
+          ? gt`/${{ name }} is already a command.`
           : problem === "format" || !CUSTOM_ORCHESTRATION_COMMAND_NAME_PATTERN.test(name)
-            ? gt("Use lowercase letters, numbers, and hyphens.")
+            ? gt`Use lowercase letters, numbers, and hyphens.`
             : config.commands.some((command, at) => at !== index && command.name === name)
-              ? gt("Another command already uses /{name}.", { name })
+              ? gt`Another command already uses /${{ name }}.`
               : null;
     if (reason !== null) {
-      toastManager.add({ type: "error", title: gt("Command not renamed"), description: reason });
+      toastManager.add({ type: "error", title: gt`Command not renamed`, description: reason });
       return;
     }
     updateCommand(index, { name });
@@ -331,20 +329,20 @@ function EnvironmentOrchestration({
         <SettingsRow
           serverScoped
           settingKeys={["customOrchestration"]}
-          title={gt("Orchestrator")}
-          description={gt("The model that runs the thread and delegates the work.")}
+          title={gt`Orchestrator`}
+          description={gt`The model that runs the thread and delegates the work.`}
           status={
             config.orchestrator === null
               ? null
               : modelStatus(
                   config.orchestrator,
-                  gt("Messages send only once a configured model can run."),
+                  gt`Messages send only once a configured model can run.`,
                 )
           }
           control={removableModel(
             modelControl(
               config.orchestrator?.modelSelection ?? null,
-              gt("Orchestrator model"),
+              gt`Orchestrator model`,
               (modelSelection) =>
                 save({
                   orchestrator: {
@@ -357,7 +355,7 @@ function EnvironmentOrchestration({
               <Button
                 size="icon-xs"
                 variant="ghost-muted"
-                aria-label={gt("Clear orchestrator")}
+                aria-label={gt`Clear orchestrator`}
                 onClick={() => save({ orchestrator: null })}
               >
                 <XIcon className="size-3.5" />
@@ -368,7 +366,7 @@ function EnvironmentOrchestration({
         >
           {config.orchestrator !== null ? (
             <div inert={!editable} className={editable ? "pt-2" : "pt-2 opacity-50"}>
-              {fallbackList(config.orchestrator, gt("Orchestrator"), (fallbacks) => {
+              {fallbackList(config.orchestrator, gt`Orchestrator`, (fallbacks) => {
                 if (config.orchestrator !== null) {
                   save({ orchestrator: { ...config.orchestrator, fallbacks } });
                 }
@@ -379,15 +377,13 @@ function EnvironmentOrchestration({
       </SettingsSection>
 
       <SettingsSection
-        title={gt("Task kinds")}
-        headerAction={addButton(gt("Add task kind"), config.tasks.length, addTask)}
+        title={gt`Task kinds`}
+        headerAction={addButton(gt`Add task kind`, config.tasks.length, addTask)}
       >
         {config.tasks.length === 0 ? (
           <SettingsRow
-            title={gt("No task kinds yet.")}
-            description={gt(
-              "Add kinds of work, such as deep thinking or machine learning, and the model that should do each.",
-            )}
+            title={gt`No task kinds yet.`}
+            description={gt`Add kinds of work, such as deep thinking or machine learning, and the model that should do each.`}
           />
         ) : (
           <div inert={!editable} className={editable ? "divide-y" : "divide-y opacity-50"}>
@@ -396,7 +392,7 @@ function EnvironmentOrchestration({
                 <div className="flex flex-wrap items-center gap-2">
                   <DraftInput
                     className="w-full sm:w-56"
-                    aria-label={gt("Task kind name")}
+                    aria-label={gt`Task kind name`}
                     maxLength={CUSTOM_ORCHESTRATION_NAME_MAX_LENGTH}
                     value={task.name}
                     onCommit={(value) => {
@@ -407,13 +403,13 @@ function EnvironmentOrchestration({
                   {removableModel(
                     modelControl(
                       task.modelSelection,
-                      gt("Model for {task}", { task: task.name }),
+                      gt`Model for ${{ task: task.name }}`,
                       (modelSelection) => updateTask(task.id, { modelSelection }),
                     ),
                     <Button
                       size="icon-xs"
                       variant="ghost-muted"
-                      aria-label={gt("Remove {task}", { task: task.name })}
+                      aria-label={gt`Remove ${{ task: task.name }}`}
                       onClick={() =>
                         save({ tasks: config.tasks.filter((other) => other.id !== task.id) })
                       }
@@ -424,15 +420,15 @@ function EnvironmentOrchestration({
                   )}
                 </div>
                 <DraftInput
-                  aria-label={gt("When to use {task}", { task: task.name })}
-                  placeholder={gt("When to use it, such as: architecture and hard debugging")}
+                  aria-label={gt`When to use ${{ task: task.name }}`}
+                  placeholder={gt`When to use it, such as: architecture and hard debugging`}
                   maxLength={CUSTOM_ORCHESTRATION_DESCRIPTION_MAX_LENGTH}
                   value={task.description}
                   onCommit={(description) => updateTask(task.id, { description })}
                 />
                 {fallbackList(task, task.name, (fallbacks) => updateTask(task.id, { fallbacks }))}
                 <p className="text-xs text-muted-foreground empty:hidden">
-                  {modelStatus(task, gt("The orchestrator will say so and skip this work."))}
+                  {modelStatus(task, gt`The orchestrator will say so and skip this work.`)}
                 </p>
               </div>
             ))}
@@ -441,15 +437,13 @@ function EnvironmentOrchestration({
       </SettingsSection>
 
       <SettingsSection
-        title={gt("Review commands")}
-        headerAction={addButton(gt("Add command"), config.commands.length, addCommand)}
+        title={gt`Review commands`}
+        headerAction={addButton(gt`Add command`, config.commands.length, addCommand)}
       >
         {config.commands.length === 0 ? (
           <SettingsRow
-            title={gt("No commands yet.")}
-            description={gt(
-              "A command such as /extreme-review has several models review the same work, then the orchestrator checks and merges their findings. Type it in a Custom Orchestration thread.",
-            )}
+            title={gt`No commands yet.`}
+            description={gt`A command such as /extreme-review has several models review the same work, then the orchestrator checks and merges their findings. Type it in a Custom Orchestration thread.`}
           />
         ) : (
           <div inert={!editable} className={editable ? "divide-y" : "divide-y opacity-50"}>
@@ -462,7 +456,7 @@ function EnvironmentOrchestration({
                   </span>
                   <DraftInput
                     className="w-full sm:w-56"
-                    aria-label={gt("Command name")}
+                    aria-label={gt`Command name`}
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
@@ -473,7 +467,7 @@ function EnvironmentOrchestration({
                     className="ms-auto"
                     size="icon-xs"
                     variant="ghost-muted"
-                    aria-label={gt("Remove /{name}", { name: command.name })}
+                    aria-label={gt`Remove /${{ name: command.name }}`}
                     onClick={() =>
                       save({ commands: config.commands.filter((_, at) => at !== index) })
                     }
@@ -483,8 +477,8 @@ function EnvironmentOrchestration({
                 </div>
                 <Textarea
                   key={command.instructions}
-                  aria-label={gt("Instructions for /{name}", { name: command.name })}
-                  placeholder={gt("What the reviewers should look for (optional)")}
+                  aria-label={gt`Instructions for /${{ name: command.name }}`}
+                  placeholder={gt`What the reviewers should look for (optional)`}
                   maxLength={CUSTOM_ORCHESTRATION_INSTRUCTIONS_MAX_LENGTH}
                   rows={2}
                   defaultValue={command.instructions}
@@ -499,10 +493,7 @@ function EnvironmentOrchestration({
                   <T>Reviewers</T>
                 </h3>
                 {command.reviewers.map((reviewer, reviewerIndex) => {
-                  const name = gt("Reviewer {number} of /{name}", {
-                    number: reviewerIndex + 1,
-                    name: command.name,
-                  });
+                  const name = gt`Reviewer ${{ number: reviewerIndex + 1 }} of /${{ name: command.name }}`;
                   return (
                     // oxlint-disable-next-line react/no-array-index-key -- reviewers have no identity and may repeat a model
                     <div key={reviewerIndex} className="space-y-2">
@@ -516,9 +507,7 @@ function EnvironmentOrchestration({
                           <Button
                             size="icon-xs"
                             variant="ghost-muted"
-                            aria-label={gt("Remove reviewer {number}", {
-                              number: reviewerIndex + 1,
-                            })}
+                            aria-label={gt`Remove reviewer ${{ number: reviewerIndex + 1 }}`}
                             onClick={() =>
                               updateCommand(index, {
                                 reviewers: command.reviewers.filter(
@@ -535,12 +524,12 @@ function EnvironmentOrchestration({
                         updateReviewer(index, command.reviewers, reviewerIndex, { fallbacks }),
                       )}
                       <p className="text-xs text-muted-foreground empty:hidden">
-                        {modelStatus(reviewer, gt("The review will go on without this reviewer."))}
+                        {modelStatus(reviewer, gt`The review will go on without this reviewer.`)}
                       </p>
                     </div>
                   );
                 })}
-                {addButton(gt("Add reviewer"), command.reviewers.length, (modelSelection) =>
+                {addButton(gt`Add reviewer`, command.reviewers.length, (modelSelection) =>
                   updateCommand(index, {
                     reviewers: [...command.reviewers, { modelSelection, fallbacks: [] }],
                   }),

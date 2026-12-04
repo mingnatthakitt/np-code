@@ -37,12 +37,12 @@ export function FiguresToggle(props: {
           />
         </View>
       )}
-      label={gt("SmartUI")}
-      accessibilityLabel={gt("Visual answers with SmartUI")}
+      label={gt`SmartUI`}
+      accessibilityLabel={gt`Visual answers with SmartUI`}
       accessibilityHint={
         enabled
-          ? gt("Visual answers are on. Tap to get text answers.")
-          : gt("Answer visually with figures")
+          ? gt`Visual answers are on. Tap to get text answers.`
+          : gt`Answer visually with figures`
       }
       iconOnly
       showChevron={false}

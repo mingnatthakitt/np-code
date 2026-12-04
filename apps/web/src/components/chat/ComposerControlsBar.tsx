@@ -251,7 +251,7 @@ export function ComposerControlsBar(props: {
       )}
       {...(customOrchestration
         ? {
-            triggerLabel: gt("Custom Orchestration"),
+            triggerLabel: gt`Custom Orchestration`,
             triggerDetail: [orchestratorName, effort.detail].filter(Boolean).join(" · "),
             hideSelectedModel: true,
           }
@@ -325,7 +325,7 @@ export function ComposerControlsBar(props: {
       className="shrink-0"
     >
       <CircleAlertIcon className="size-4" />
-      {providerSetupInstanceId ? gt("Open provider settings") : gt("No provider available")}
+      {providerSetupInstanceId ? gt`Open provider settings` : gt`No provider available`}
     </ComposerControl>
   ) : (
     <>

@@ -87,11 +87,11 @@ export function MarkdownFigureBlock({
   if (showFigure && isStreaming) {
     return (
       <div className="my-[0.65rem] flex h-24 items-center justify-center rounded-xl border border-border/70 text-muted-foreground text-xs">
-        {gt("Drawing figure…")}
+        {gt`Drawing figure…`}
       </div>
     );
   }
-  const toggleLabel = showCode ? gt("Show figure") : gt("Show code");
+  const toggleLabel = showCode ? gt`Show figure` : gt`Show code`;
   return (
     <MarkdownCodeBlock
       code={code}
@@ -122,7 +122,7 @@ export function MarkdownFigureBlock({
         <>
           <FigureFrame
             code={code}
-            title={fenceTitle ?? gt("Figure")}
+            title={fenceTitle ?? gt`Figure`}
             threadRef={threadRef}
             onReply={onReply}
           />

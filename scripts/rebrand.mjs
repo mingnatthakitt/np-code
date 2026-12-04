@@ -252,7 +252,7 @@ const appDirs = ["apps/web", "apps/desktop", "apps/mobile"];
 const generateCommand = {
   "apps/web": [process.execPath, ["node_modules/gt/bin/main.js", "generate"]],
   "apps/mobile": [process.execPath, ["node_modules/gt/bin/main.js", "generate"]],
-  "apps/desktop": [process.execPath, ["scripts/i18n-generate.mjs"]],
+  "apps/desktop": [process.execPath, ["node_modules/gt/bin/main.js", "generate"]],
 };
 
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
