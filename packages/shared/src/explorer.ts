@@ -2,7 +2,7 @@
 export const EXPRESSION_SCRIPT = String.raw`function compile(source){
 var tokens=String(source).replace(/−/g,"-").match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[A-Za-z_]\w*|[<>=!]=|\S/g)||[],at=0,depth=0;
 var constants={pi:Math.PI,e:Math.E};
-var functions={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,exp:Math.exp,ln:Math.log,log:Math.log,log10:Math.log10,log2:Math.log2,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,sign:Math.sign,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,if:function(test,yes,no){return test?yes:no;}};
+var functions={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,exp:Math.exp,ln:Math.log,log:Math.log,log10:Math.log10,log2:Math.log2,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,sign:Math.sign,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,atan2:Math.atan2,hypot:Math.hypot,pow:Math.pow,mod:function(a,b){return((a%b)+b)%b;},clamp:function(v,lo,hi){return Math.min(hi,Math.max(lo,v));},if:function(test,yes,no){return test?yes:no;}};
 var operators={"+":function(a,b){return a+b;},"-":function(a,b){return a-b;},"*":function(a,b){return a*b;},"/":function(a,b){return a/b;},"<":function(a,b){return +(a<b-1e-9);},">":function(a,b){return +(a>b+1e-9);},"<=":function(a,b){return +(a<=b+1e-9);},">=":function(a,b){return +(a>=b-1e-9);},"==":function(a,b){return +(Math.abs(a-b)<=1e-9);},"!=":function(a,b){return +(Math.abs(a-b)>1e-9);}};
 var own=Object.prototype.hasOwnProperty;
 function fail(){throw new Error("Cannot read formula: "+source);}
@@ -22,13 +22,15 @@ if(tokens[at]==="("){if(!own.call(functions,token))fail();at++;var args=[compari
 return function(scope){if(own.call(scope,token))return scope[token];if(own.call(constants,token))return constants[token];return fail();};}
 var result=comparison();if(at!==tokens.length)fail();return result;}`;
 
-// An explorer is a graph and readouts that follow sliders and buttons, described in attributes.
+// An explorer is any drawing, graph or readout that follows sliders, buttons and clicks, described in attributes.
 export const EXPLORER_SCRIPT = `<script>(function(){${EXPRESSION_SCRIPT}
 var SVG="http://www.w3.org/2000/svg",SAMPLES=400,plots=0;
 function each(root,selector,run){Array.prototype.forEach.call(root.querySelectorAll(selector),run);}
 function pairs(text){return String(text||"").split(";").map(function(part){var at=part.indexOf("=");return at<0?null:[part.slice(0,at).trim(),part.slice(at+1)];}).filter(Boolean);}
 function show(value,digits){if(value!==value)return "undefined";if(!isFinite(value))return value>0?"\\u221e":"\\u2212\\u221e";var text=digits===null?String(Number(value.toFixed(4))):value.toFixed(Math.min(10,Math.max(0,Number(digits)||0)));return text.replace("-","\\u2212");}
 function draw(tag,attributes,parent,before){var node=document.createElementNS(SVG,tag);for(var name in attributes)node.setAttribute(name,attributes[name]);parent.insertBefore(node,before||null);return node;}
+function template(text){var parts=String(text).split(/\\{([^{}]*)\\}/).map(function(part,i){return i%2?compile(part):part;});return function(scope){return parts.map(function(part,i){if(i%2===0)return part;var v=part(scope);return isFinite(v)?String(Number(v.toFixed(3))):"0";}).join("");};}
+function bound(node,name,value){if(name==="text")node.textContent=value;else if(name.slice(0,6)==="style.")node.style.setProperty(name.slice(6),value);else if(/^(on|href|xlink:href|src|srcdoc|action|formaction)/i.test(name))throw new Error("Cannot bind "+name);else node.setAttribute(name,value);}
 function range(text){var ends=String(text||"").trim().split(/\\s+/).map(function(end){return compile(end)({});});return ends.length===2&&isFinite(ends[0])&&isFinite(ends[1])&&ends[0]<ends[1]?ends:null;}
 function ticks(ends){var raw=(ends[1]-ends[0])/5,unit=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(function(m){return m*unit;}).filter(function(s){return s>=raw*0.999;})[0],digits=0,list=[];while(digits<8&&Math.abs(step*Math.pow(10,digits)-Math.round(step*Math.pow(10,digits)))>1e-6)digits++;for(var i=Math.ceil(ends[0]/step-1e-6);i*step<=ends[1]+step*1e-6;i++)list.push([i*step,show(i*step,digits)]);if(list.length&&list[0][0]-ends[0]>step/2)list.unshift([ends[0],show(ends[0],null)]);return list;}
 each(document,".explorer",function(root){
@@ -38,10 +40,12 @@ function attempt(run){try{run();}catch(error){problem(error);}}
 function follow(run){var broken=false;updates.push(function(){if(broken)return;try{run();}catch(error){broken=true;problem(error);}});}
 function scope(extra){var all={};for(var name in values)all[name]=values[name];if(extra!==undefined)all.x=extra;return all;}
 each(root,"input[data-var]",function(input){var name=input.getAttribute("data-var");values[name]=Number(input.value);sliders.push(input);input.addEventListener("input",function(){values[name]=Number(input.value);refresh();});});
-each(root,"button[data-set]",function(button){attempt(function(){var sets=pairs(button.getAttribute("data-set")).map(function(pair){return [pair[0],compile(pair[1])];});buttons.push([button,sets]);button.type="button";button.addEventListener("click",function(){sets.forEach(function(set){values[set[0]]=set[1](scope());sliders.forEach(function(input){if(input.getAttribute("data-var")===set[0])input.value=values[set[0]];});});refresh();});});});
+each(root,"[data-set]",function(button){attempt(function(){var sets=pairs(button.getAttribute("data-set")).map(function(pair){return [pair[0],compile(pair[1])];});buttons.push([button,sets]);function choose(){sets.forEach(function(set){values[set[0]]=set[1](scope());sliders.forEach(function(input){if(input.getAttribute("data-var")===set[0])input.value=values[set[0]];});});refresh();}
+if(button.tagName==="BUTTON")button.type="button";else{button.setAttribute("role","button");button.tabIndex=0;button.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});}
+button.addEventListener("click",choose);});});
 buttons.filter(function(entry){return entry[0].getAttribute("aria-pressed")==="true";}).concat(buttons).forEach(function(entry){attempt(function(){entry[1].forEach(function(set){if(!(set[0] in values))values[set[0]]=set[1](scope());});});});
 attempt(function(){var lets=pairs(root.getAttribute("data-let")).map(function(pair){return [pair[0],compile(pair[1])];});follow(function(){lets.forEach(function(set){values[set[0]]=set[1](scope());});});});
-follow(function(){buttons.forEach(function(entry){entry[0].setAttribute("aria-pressed",String(entry[1].every(function(set){return Math.abs(set[1](scope())-values[set[0]])<=1e-9;})));});});
+follow(function(){buttons.forEach(function(entry){var chosen=entry[1].every(function(set){return Math.abs(set[1](scope())-values[set[0]])<=1e-9;});entry[0].setAttribute("aria-pressed",String(chosen));if(entry[0].tagName!=="BUTTON")entry[0].classList.toggle("on",chosen);});});
 each(root,"svg.plot",function(svg){attempt(function(){
 var xs=range(svg.getAttribute("data-xrange")),ys=range(svg.getAttribute("data-yrange"));if(!xs||!ys)throw new Error("A plot needs data-xrange and data-yrange, each two numbers.");
 var height=400,left=90,right=650,top=20,bottom=height-50,id="figure-plot-"+(++plots);
@@ -67,6 +71,7 @@ follow(function(){var atX=x?x(scope()):null,atY=y?y(scope()):null,seen=(!x||(atX
 if(tag==="path")mark.setAttribute("d",x?"M"+px(atX)+" "+top+"V"+bottom:"M"+left+" "+py(atY)+"H"+right);
 else{var circle=tag==="circle";if(x)mark.setAttribute(circle?"cx":"x",px(atX));if(y)mark.setAttribute(circle?"cy":"y",py(atY));}});});});
 });});
+each(root,"[data-bind]",function(node){attempt(function(){var binds=pairs(node.getAttribute("data-bind")).map(function(pair){return [pair[0],template(pair[1])];});follow(function(){binds.forEach(function(bind){bound(node,bind[0],bind[1](scope()));});});});});
 each(root,"[data-value]",function(node){attempt(function(){var value=compile(node.getAttribute("data-value"));follow(function(){node.textContent=show(value(scope()),node.getAttribute("data-digits"));});});});
 each(root,"[data-when]",function(node){attempt(function(){var test=compile(node.getAttribute("data-when"));follow(function(){node.style.display=test(scope())?"":"none";});});});
 function render(){queued=false;updates.forEach(function(update){update();});}

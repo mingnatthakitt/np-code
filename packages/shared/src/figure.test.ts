@@ -16,6 +16,10 @@ describe("explorer formulas", () => {
     ["if(x==3, ln(e), 0)", 1],
     ["max(x, 4) \u2212 min(x, 4)", 1],
     ["(x>2) * (x<=3)", 1],
+    ["mod(-1, x)", 2],
+    ["clamp(x*5, 0, 10)", 10],
+    ["hypot(x, 4)", 5],
+    ["atan2(0, -1) / pi", 1],
   ])("reads %s", (source, expected) => {
     expect(parse(source)({ x: 3 })).toBe(expected);
   });

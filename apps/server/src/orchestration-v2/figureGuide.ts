@@ -40,7 +40,7 @@ The app runs these; write no script for them.
 ## Diagrams with connectors
 Use inline SVG with viewBox="0 0 680 H". Text is centered on its x and y and already sized; do not set font sizes. Use class="sub" for secondary text. A character is about 11 units wide (9 for sub), so a 160-wide box holds about 12 characters: shorten labels to fit, or make the box wider. For two lines in one box, make it at least 72 tall and put the lines 26 apart.
 - <rect class="box blue" x y width height rx="12"/> (tones or outline optional)
-- <path class="link orange" d="..."/> ends in an arrowhead; <path class="wire" d="..."/> has none. Route connectors with straight horizontal and vertical segments.
+- <path class="link orange" d="..."/> ends in an arrowhead; <path class="wire" d="..."/> has none. Route connectors between boxes with straight horizontal and vertical segments. Use curves for flow that loops back, feedback, cycles, rotations and anything organic.
 - At most 4 or 5 boxes across. Leave 30 units or more between linked boxes, keep labels inside their boxes, and never run a line through text.
 
 Example: one shared stage feeding outputs that depend on each other.
@@ -63,6 +63,13 @@ Example: one shared stage feeding outputs that depend on each other.
 </div>
 \`\`\`
 
+## Free drawing
+When no template fits, draw it with SVG. Any path can be a flowing arrow: <path class="link blue" d="M60 200C60 120 200 120 200 190"/> curves with C or Q and still ends in an arrowhead; add dashed for a hint or a loose relation. Make curves wide and smooth, and keep them clear of text.
+- Shapes: <circle class="shape blue" r="26"/> (also ellipse, rect, polygon, path) with a <text> on top; add class big for a large number or name inside a node. Outline gives an unfilled shape, and on marks a chosen one.
+- Group things with <rect class="box outline dashed" rx="14"/> and a tinted <text class="sub blue"> label. Tones also color text (class blue, orange, green or red).
+- Trees, graphs, linked lists and memory cells: place nodes on a grid, join them with <path class="wire"/> drawn under the nodes, and put pointers and counts in <text class="sub">. A node split into fields is one rect.box plus <path class="wire"/> dividers.
+- Show what changes with the structure itself: the same drawing in a few steps (see Interaction), the changed node toned, the moved link curved.
+
 ## Charts
 - A few amounts to compare: .bar rows, --value as a share of the largest.
 - Trends and relationships: <svg class="chart" viewBox="0 0 680 H">, plot from x 90 to 650. Compute every point from the data (a taller value has a smaller y). <line class="grid"/> or <line class="axis"/>, y values as <text class="sub end" x="78">, at most 7 x labels, <path class="series blue"/>, <circle class="dot blue" r="5"/>, <path class="area blue"/>. Name the unit, add a legend for 2 or 3 series, and put exact values on the points that matter.
@@ -80,6 +87,7 @@ When a parameter is the idea (a function, a limit, a rate), draw an explorer. Th
 </div>
 \`\`\`
 - Formulas use + - * / ^, parentheses, comparisons, pi, e, sin cos tan asin acos atan exp ln log10 sqrt abs min max and if(test, a, b). Write every * (2*x, not 2x). x is the horizontal value in data-fn.
+- Any element, including an SVG shape or group, can carry data-set and set variables when tapped. data-bind on any element writes attributes from formulas: data-bind="cx={40+b*10};fill-opacity={p/2}" (also style.NAME and text), so a slider can move, resize or tint part of a drawing. Write each formula inside {braces}.
 - A range input with data-var sets a variable and a button with data-set picks a case. For a logarithmic slider, put data-let="b=10^s" on the explorer and slide s. <div class="ticks"> with evenly spaced <span> values may sit under a slider.
 - In svg.plot, give both ranges as numbers. A path with data-fn is a curve, or with class area a shaded region from data-from to data-to. A path with only data-x or data-y is a vertical or horizontal line (class axis dashed for a fixed reference). <text class="sub" data-x data-y> labels a point.
 - data-value shows a formula's result in any element, including a MathML <mn>. data-when shows an element only while its test holds.

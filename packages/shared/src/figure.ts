@@ -77,7 +77,7 @@ img[data-wiki]{display:block;width:120px;aspect-ratio:1;object-fit:cover;color:t
 .note{font-size:13px;color:color-mix(in srgb,var(--tone,var(--muted-foreground)) 80%,var(--foreground))}
 .tags a{color:var(--muted-foreground);text-decoration:none}
 .credit{margin-top:8px;font:10.5px var(--font-mono,monospace);color:var(--muted-foreground);text-align:end}
-[data-part]{cursor:pointer}
+[data-part],[data-set]{cursor:pointer}
 math{font-family:"STIX Two Math","Cambria Math",math}
 math[display="block"]{max-width:100%;padding:4px 0;overflow:auto hidden}
 .detail{padding:7px 10px;font-size:13px;border:1px solid transparent;border-radius:8px}
@@ -115,7 +115,13 @@ svg .link.blue{marker-end:url(#figure-arrow-blue)}svg .link.orange{marker-end:ur
 svg .link.green{marker-end:url(#figure-arrow-green)}svg .link.red{marker-end:url(#figure-arrow-red)}
 svg.figure-defs{position:absolute;width:0;height:0}
 .figure-defs path{fill:var(--tone,var(--ink));stroke:none}
-svg text.start{text-anchor:start}svg text.end{text-anchor:end}
+svg text.start{text-anchor:start}svg text.end{text-anchor:end}svg text.big{font-size:24px}
+svg text:is(.blue,.orange,.green,.red){fill:color-mix(in srgb,var(--tone) 80%,var(--foreground))}
+svg .dashed{stroke-dasharray:6 6}
+svg .shape{fill:var(--fill);stroke:var(--ink);stroke-width:2}svg .shape.outline{fill:none;stroke:var(--line)}
+svg .shape:is(.blue,.orange,.green,.red){fill:color-mix(in srgb,var(--tone) 10%,var(--surface));stroke:var(--tone)}
+svg :is(.shape,.box).on{stroke:var(--primary);stroke-width:3.5}
+svg.scene{overflow:hidden;border-radius:10px}
 svg :is(.grid,.axis,.leader){fill:none;stroke:var(--line);stroke-width:1}
 svg :is(.axis,.leader){stroke:var(--muted-foreground)}
 svg .series{fill:none;stroke:var(--tone,var(--info));stroke-width:2.25;stroke-miterlimit:2}
@@ -136,7 +142,7 @@ svg.spark .series{stroke-width:2;vector-effect:non-scaling-stroke}
 .panel{flex-basis:100%}.stat:last-child:nth-child(odd){grid-column:1/-1}
 .item,.timeline>.item{gap:12px}img[data-wiki]{width:76px}
 svg .box{stroke-width:2}svg :is(.wire,.link){stroke-width:2.5}svg .series{stroke-width:3}
-svg:is(.chart,.drawing){font-size:26px}svg:is(.chart,.drawing) .sub{font-size:23px}
+svg:is(.chart,.drawing,.scene){font-size:26px}svg:is(.chart,.drawing,.scene) .sub{font-size:23px}svg text.big{font-size:32px}
 .row:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .row:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .flow:has(>.node~.node~.node~.node){flex-direction:column;align-items:stretch}
