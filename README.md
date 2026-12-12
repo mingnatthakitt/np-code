@@ -11,7 +11,7 @@
 
 np-code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 
-It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, np-code can control it.
+It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
 
 ## What you get
 
@@ -61,7 +61,9 @@ The native mobile app doesn't offer Custom Orchestration.
 
 np-code does not read data from a T3 Code install. Internal names are still T3 Code's, to keep upstream updates simple: the `t3` command, `T3CODE_*` settings, and the wording agents read. An agent may call the app "T3 Code".
 
-## Run from source
+If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+
+### Command line
 
 np-code publishes no installers, packages, or store apps yet. Build it from this repository with [Vite+](https://viteplus.dev/guide/):
 
