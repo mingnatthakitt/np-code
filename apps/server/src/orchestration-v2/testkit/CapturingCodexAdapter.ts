@@ -43,6 +43,8 @@ export const makeCapturingCodexAdapter = (
     readonly modelSelection: ModelSelection;
     /** Holds each turn open until this completes, so a test can act mid-turn. */
     readonly holdTurn?: Effect.Effect<void>;
+    /** Records the text of each steer into a turn that is running. */
+    readonly steeredTurns?: Ref.Ref<ReadonlyArray<CapturedTurn>>;
   },
 ) =>
   ({
@@ -195,7 +197,17 @@ export const makeCapturingCodexAdapter = (
               }
               yield* finishTurn(turnInput);
             }),
-          steerTurn: () => Effect.void,
+          steerTurn: (steerInput) =>
+            options.steeredTurns === undefined
+              ? Effect.void
+              : Ref.update(options.steeredTurns, (turns) => [
+                  ...turns,
+                  {
+                    threadId: steerInput.threadId,
+                    providerThreadId: steerInput.providerThread.id,
+                    text: steerInput.message.text,
+                  },
+                ]),
           interruptTurn: () => Effect.void,
           respondToRuntimeRequest: () => Effect.void,
           readThreadSnapshot: () => unimplemented("readThreadSnapshot unused in this test"),

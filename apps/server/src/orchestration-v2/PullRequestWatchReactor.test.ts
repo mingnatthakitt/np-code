@@ -35,6 +35,7 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as PullRequestWatchReactor from "./PullRequestWatchReactor.ts";
 import * as RuntimeLayer from "./runtimeLayer.ts";
+import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as ProjectionReplay from "./testkit/ProjectionReplay.ts";
 import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
 
@@ -618,7 +619,23 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
       yield* worker.drain();
       assert.deepEqual(yield* summaries, []);
 
-      const restarted = yield* PullRequestWatchReactor.makeFromSource.pipe(Effect.provide(host));
+      // Thread management picks what an unnamed wake runs on, so the wake has to go through it.
+      const routed: Array<string> = [];
+      const layerRouted = Layer.effect(
+        ThreadManagementService.ThreadManagementService,
+        Effect.map(ThreadManagementService.ThreadManagementService, (threads) => ({
+          ...threads,
+          dispatch: (command: Parameters<typeof threads.dispatch>[0]) => {
+            if (command.type === "thread.pull-request-watch.sync" && command.wake) {
+              routed.push(command.wake.notification.summary);
+            }
+            return threads.dispatch(command);
+          },
+        })),
+      );
+      const restarted = yield* PullRequestWatchReactor.makeFromSource.pipe(
+        Effect.provide(Layer.merge(host, layerRouted)),
+      );
       yield* restarted.sweep;
       yield* worker.drain();
       assert.deepEqual(yield* summaries, []);
@@ -628,6 +645,7 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
       yield* restarted.sweep;
       yield* worker.drain();
       assert.deepEqual(yield* summaries, ["#12: checks passed"]);
+      assert.deepEqual(routed, ["#12: checks passed"]);
 
       yield* watch(false, "stop");
       yield* watch(true, "again");
