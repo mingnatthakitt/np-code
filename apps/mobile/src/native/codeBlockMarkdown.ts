@@ -49,9 +49,9 @@ type CodeFenceRenderer =
 /** Mermaid and math fences first: highlights knows `mermaid` too, and would claim it as code. */
 export function codeFenceRenderer(fence: string): CodeFenceRenderer {
   if (fence === FIGURE_FENCE_LANGUAGE) return { kind: "figure" };
-  if (fence === "mermaid") return { kind: "mermaid" };
-  if (fence === "math") return { kind: "math" };
   const name = fence.toLowerCase();
+  if (name === "mermaid") return { kind: "mermaid" };
+  if (fence === "math") return { kind: "math" };
   if (NATIVE_HIGHLIGHT_FENCES.has(name)) return { kind: "native" };
   const language = resolveHighlightLanguage({ language: name });
   return language === "text" ? { kind: "native" } : { kind: "highlight", language };

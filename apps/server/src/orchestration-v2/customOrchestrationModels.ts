@@ -1,10 +1,8 @@
-import type {
-  ModelSelection,
-  OrchestrationV2ThreadProjection,
-  ProjectId,
-  ServerProvider,
-  ServerSettings,
-} from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import {
   customOrchestrationModelProblem,
   type CustomOrchestrationModelProblem,

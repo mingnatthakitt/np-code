@@ -1,22 +1,22 @@
 import { minuteTick } from "@t3tools/client-runtime/clock";
+import { type ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   customOrchestrationCommandNameProblem,
   type CustomOrchestrationSettings,
-  type ModelSelection,
-  type ProjectId,
-  type ProviderDriverKind,
-  type ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/customOrchestration";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import type { UnifiedSettings } from "@t3tools/contracts/settings";
 import {
   customOrchestrationModelProblem,
   resolveCustomOrchestrationModel,
   type CustomOrchestrationModelProblem,
 } from "@t3tools/shared/customOrchestration";
-import { msg, part, plural } from "gt-react";
+import { mSource, msg, part, plural } from "gt-react";
 import { useSyncExternalStore } from "react";
 
-import { m, type MessageResolver } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 import type { ProviderInstanceEntry } from "./providerInstances";
 
 export type OrchestrationModelProblem =
@@ -36,7 +36,7 @@ export function orchestrationModelName(
 export function orchestrationProblemText(
   problem: OrchestrationModelProblem,
   model: string,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   switch (problem.kind) {
     case "provider":
@@ -96,7 +96,7 @@ export function composerOrchestrator(input: {
   ) => string | null;
   readonly resolve?: MessageResolver;
 }): ComposerOrchestrator {
-  const resolve = input.resolve ?? m;
+  const resolve = input.resolve ?? mSource;
   const configured = input.settings.customOrchestration.orchestrator;
   if (configured === null) {
     return {
@@ -174,7 +174,7 @@ const subscribeNothing = () => () => {};
 export function withCustomOrchestrationCommands(
   providerCommands: ServerProvider["slashCommands"],
   settings: CustomOrchestrationSettings,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ServerProvider["slashCommands"] {
   const custom = settings.commands
     .filter(

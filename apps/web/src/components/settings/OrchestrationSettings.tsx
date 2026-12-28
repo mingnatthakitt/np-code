@@ -10,9 +10,9 @@ import {
   type CustomOrchestrationModel,
   type CustomOrchestrationSettings,
   type CustomOrchestrationTask,
-  type ModelSelection,
-  type ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/customOrchestration";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   customOrchestrationModelProblem,
   resolveCustomOrchestrationModel,
@@ -149,7 +149,7 @@ function EnvironmentOrchestration({
           instanceEntries={entries}
           modelOptionsByInstance={modelOptionsByInstance}
           triggerClassName={TRIGGER_CLASSNAME}
-          triggerAriaLabel={label}
+          settingLabel={label}
           // The picker would otherwise stand another model's name in for one it cannot find.
           {...(selection === null
             ? { triggerLabel: gt`Choose model` }

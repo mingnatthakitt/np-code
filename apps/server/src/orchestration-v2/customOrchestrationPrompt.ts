@@ -3,8 +3,8 @@ import {
   type CustomOrchestrationCommand,
   type CustomOrchestrationModel,
   type CustomOrchestrationSettings,
-  type ModelSelection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/customOrchestration";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
 import { resolveCustomOrchestrationModel } from "@t3tools/shared/customOrchestration";
 
 import {

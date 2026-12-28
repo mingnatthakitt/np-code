@@ -1,12 +1,11 @@
+import { type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type CustomOrchestrationModel } from "@t3tools/contracts/customOrchestration";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { isProviderAvailable, type ServerProvider } from "@t3tools/contracts/server";
 import {
-  isProviderAvailable,
-  type CustomOrchestrationModel,
-  type ModelSelection,
-  type ProjectId,
   resolveProjectProviderInstanceEnabled,
-  type ServerProvider,
   type ServerSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 
 import { exhaustedUsageWindow } from "./usageLimits.ts";
 

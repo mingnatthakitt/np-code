@@ -1,6 +1,6 @@
 import { buildFigureDocument } from "@t3tools/shared/figure";
 import { HTML_RENDER_MAX_FIT_HEIGHT } from "@t3tools/shared/htmlRender";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react";
 import { CodeIcon, PresentationIcon } from "lucide-react";
 import { use, useState, type ReactNode } from "react";

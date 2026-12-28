@@ -1,8 +1,6 @@
-import {
-  ProviderInstanceId,
-  type CustomOrchestrationSettings,
-  type ModelSelection,
-} from "@t3tools/contracts";
+import { type CustomOrchestrationSettings } from "@t3tools/contracts/customOrchestration";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

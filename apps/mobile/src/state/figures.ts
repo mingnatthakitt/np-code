@@ -1,5 +1,5 @@
-import type { OrchestrationMessageContext } from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { appAtomRegistry } from "./atom-registry";
 import { mobilePreferencesAtom } from "./preferences";

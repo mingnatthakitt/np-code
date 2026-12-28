@@ -1,4 +1,4 @@
-import type { OrchestrationMessageContext } from "@t3tools/contracts";
+import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 
 import { isSlashCommandMessage } from "./ContextHandoffDelivery.ts";
 import { FIGURE_GUIDE } from "./figureGuide.ts";
