@@ -188,14 +188,13 @@ function codeBlockElement(
   block: MarkdownCodeBlock,
   textStyle: SelectableMarkdownTextProps["textStyle"],
   markdownStyle: MarkdownStyle,
-  mathRenderingEnabled: boolean,
   scheme: HighlightScheme,
   accessibilityLabels: AccessibilityLabels,
   selectionMenuConfig: TextSelectionMenuConfig,
   figures: SelectableMarkdownTextProps["figures"],
   onFigureReply: SelectableMarkdownTextProps["onFigureReply"],
 ): ReactElement | undefined {
-  const renderer = codeFenceRenderer(block.language, mathRenderingEnabled);
+  const renderer = codeFenceRenderer(block.language);
   if (renderer.kind === "figure") {
     return figures ? (
       <FigureCodeBlock
@@ -248,8 +247,8 @@ function codeBlockElement(
 export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
   const { renderImage, resolveImageSource, fileEmbedLabel } = props;
   const gt = useGT();
-  const { themeAppearance, mathRenderingEnabled } = useAppearancePreferences();
-  const mathEnabled = mathRenderingEnabled && !props.userMessage;
+  const { themeAppearance } = useAppearancePreferences();
+  const mathEnabled = !props.userMessage;
   // The library fills in {n}, {content} and {speech} itself when VoiceOver or TalkBack speaks.
   const accessibilityLabels = useMemo<AccessibilityLabels>(
     () => ({
@@ -430,7 +429,6 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
         block,
         props.textStyle,
         baseMarkdownStyle,
-        mathEnabled,
         themeAppearance,
         accessibilityLabels,
         selectionMenuConfig,

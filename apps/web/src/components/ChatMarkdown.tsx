@@ -848,7 +848,6 @@ function useChatMarkdownState(
     });
   // Subscribe so hydrated settings apply before the anchor synchronously decides whether to intercept _blank.
   const linkTargetPreference = useClientSettings((settings) => settings.browserLinkTarget);
-  const mathEnabled = useClientSettings((settings) => settings.mathRenderingEnabled);
   // Keyed by the file links found, not the text, so streamed text that adds none keeps the
   // renderer context, and every block reading it, unchanged.
   // A template literal marks the key as a string, so the compiler memoizes the maps on its value.
@@ -1214,7 +1213,6 @@ function useChatMarkdownState(
     workspaceMutationId,
     inlineCodeFileLinkMetaByText,
     inline,
-    mathEnabled,
     isStreaming,
     previewMarkdownFences,
     linkTargetPreference,
@@ -2388,7 +2386,7 @@ function ChatMarkdown({
     markdownRef.current = node;
   };
   const markdown = wordsOptions(extensions, {
-    math: componentState.mathEnabled,
+    math: true,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,
     insights: renderInsights && text.includes("★ Insight"),

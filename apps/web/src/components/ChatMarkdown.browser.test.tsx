@@ -142,17 +142,6 @@ vi.mock(import("../hooks/useTheme"), async (original) => {
   };
 });
 
-const settingsOverrides = vi.hoisted(() => ({ mathRenderingEnabled: false }));
-vi.mock(import("../hooks/useSettings"), async (original) => {
-  const actual = await original();
-  type Settings = ReturnType<typeof actual.getClientSettings>;
-  function useClientSettings<T = Settings>(select?: (settings: Settings) => T): T {
-    const settings = { ...actual.getClientSettings(), ...settingsOverrides };
-    return select ? select(settings) : (settings as T);
-  }
-  return { ...actual, useClientSettings };
-});
-
 // Read aloud speaks through a playback that reports the words the test names.
 const readAloudWords = vi.hoisted(() => ({
   emit: (_word: { start: number; end: number } | null) => {},
@@ -384,7 +373,6 @@ it.each([
 });
 
 it("finds a paragraph whose last word is a rendered formula, not an earlier heading that starts alike", async () => {
-  settingsOverrides.mathRenderingEnabled = true;
   const spokenMath: Record<string, string> = {
     "L = \\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2":
       "L equals the sum from i equals 1 to n of open paren y sub i minus y hat sub i close paren squared",
@@ -432,7 +420,6 @@ it("finds a paragraph whose last word is a rendered formula, not an earlier head
 });
 
 it("tints a block formula while its words are spoken", async () => {
-  settingsOverrides.mathRenderingEnabled = true;
   readAloudMath.words = (tex) =>
     tex.includes("\\pi") ? "e to the i pi plus one equals zero" : undefined;
   const markdown = "Euler wrote:\n\n$$\ne^{i\\pi} + 1 = 0\n$$\n\nAnd that was that.";
@@ -464,7 +451,6 @@ it("tints a block formula while its words are spoken", async () => {
 function setup() {
   appearance.value = "light";
   parsedSources.length = 0;
-  settingsOverrides.mathRenderingEnabled = false;
   nativeFileDrag.enabled = false;
   renderDiagram.mockReset();
   threadWorktrees.clear();
@@ -1069,7 +1055,6 @@ describe("ChatMarkdown copy", () => {
     "See ![costs \\$a\\$ or \\$b\\$](missing.png) now.",
   ])("copies an image's literal Markdown as text: %s", async (source) => {
     setup();
-    settingsOverrides.mathRenderingEnabled = true;
     await using screen = await renderText(source);
     const paragraph = screen.container.querySelector("p")!;
     const range = document.createRange();
@@ -1377,7 +1362,6 @@ describe("ChatMarkdown copy of line breaks", () => {
 });
 
 it("reads a list item's word from its text, not from a formula's TeX beside it", async () => {
-  settingsOverrides.mathRenderingEnabled = true;
   const markdown = "- alpha $x$ x";
   await using _screen = await render(
     <div ref={readAloudHighlightRoot("reply")}>

@@ -123,14 +123,13 @@ const environmentReadAloud = createEnvironmentReadAloud({ connection, run: runSp
 export const warmReadAloud = environmentReadAloud.warm;
 
 /**
- * Words for the reply's formulas when replies render math, as screen readers say them. React Native
- * cannot run Speech Rule Engine, so the read-aloud environment reads them; without math rendering,
- * or without an environment, the reply's TeX is what is read.
+ * Words for the reply's formulas, as screen readers say them. React Native cannot run Speech Rule
+ * Engine, so the read-aloud environment reads them; without an environment, the reply's TeX is what
+ * is read.
  */
 function prepareReadAloudMath(markdown: string): Promise<SpeakMath> | undefined {
   const preferences = appAtomRegistry.get(mobilePreferencesAtom);
-  if (!AsyncResult.isSuccess(preferences) || !preferences.value.mathRenderingEnabled)
-    return undefined;
+  if (!AsyncResult.isSuccess(preferences)) return undefined;
   const environmentId = preferences.value.readAloud?.environmentId;
   const prepared = environmentId ? connection(environmentId) : null;
   const formulas = markdownMathRanges(markdown);
@@ -140,7 +139,7 @@ function prepareReadAloudMath(markdown: string): Promise<SpeakMath> | undefined 
       const spoken = new Map(formulas.map((formula, index) => [formula.tex, words[index]]));
       return (tex: string) => spoken.get(tex) ?? undefined;
     },
-    // An environment without formula speech reads the TeX, as the reply would without rendering.
+    // An environment without formula speech reads the TeX, as the reply would without speech.
     () => () => undefined,
   );
 }

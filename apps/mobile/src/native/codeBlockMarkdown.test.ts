@@ -13,13 +13,12 @@ describe("fencedCodeMarkdown", () => {
 
 describe("codeFenceRenderer", () => {
   it.each([
-    ["mermaid", true, { kind: "mermaid" }],
-    ["math", true, { kind: "math" }],
-    ["math", false, { kind: "native" }],
-    ["kotlin", true, { kind: "highlight", language: "kotlin" }],
-    ["ts", true, { kind: "native" }],
-    ["", true, { kind: "native" }],
-  ])("draws %j with math rendering %s as %j", (fence, mathRenderingEnabled, expected) => {
-    expect(codeFenceRenderer(fence, mathRenderingEnabled)).toEqual(expected);
+    ["mermaid", { kind: "mermaid" }],
+    ["math", { kind: "math" }],
+    ["kotlin", { kind: "highlight", language: "kotlin" }],
+    ["ts", { kind: "native" }],
+    ["", { kind: "native" }],
+  ])("draws %j as %j", (fence, expected) => {
+    expect(codeFenceRenderer(fence)).toEqual(expected);
   });
 });

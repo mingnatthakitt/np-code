@@ -61,7 +61,8 @@ export function ReadAloudMarkdownText(
     readAloudController.isReading(readAloud.id),
   );
   const gt = useGT();
-  const { themeAppearance, mathRenderingEnabled: math } = useAppearancePreferences();
+  const { themeAppearance } = useAppearancePreferences();
+  const math = true;
   const [shown, setShown] = useState<RenderedTextChangeEvent | null>(null);
   const container = useRef<ViewInstance>(null);
   const ranges = highlight && shown ? locator(readAloud.markdown, shown, math)(highlight) : null;

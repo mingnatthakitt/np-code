@@ -25,7 +25,7 @@ Turn on **SmartUI** beside the model picker to have your messages answered with 
 - **Choose what's next**: ask for options, such as "Offer me three exercises to pick from". Choosing one writes your answer in the message box. Nothing is sent until you send it.
 
 - The switch stays on, in every thread on that device, until you turn it off. Commands such as `/compact` are sent unchanged.
-- Formulas in the text of a reply are typeset while **Settings → Appearance → [Render math](./appearance.md#math)** is on, which is the default.
+- Formulas in the text of a reply are always [typeset](./appearance.md#math).
 - Each figure has a button that shows its code.
 - Photos come from Wikipedia and Wikimedia Commons. Tap one to see its author and license. Anything without a freely licensed photo there, such as most restaurants, is listed without one.
 - Showing a photo tells Wikimedia which article was looked up, along with your network address.

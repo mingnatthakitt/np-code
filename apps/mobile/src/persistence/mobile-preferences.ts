@@ -155,7 +155,6 @@ export interface Preferences {
   readonly codeFontSize?: number | null;
   readonly codeWordBreak?: boolean;
   readonly usageLimitsShowUsed?: boolean;
-  readonly mathRenderingEnabled?: boolean;
   /** The composer's SmartUI toggle: messages ask for answers drawn with figures. */
   readonly figuresEnabled?: boolean;
   /** Unset means on: crash reports are sent unless the user turns them off. */
@@ -271,7 +270,6 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     codeFontSize?: number | null;
     codeWordBreak?: boolean;
     usageLimitsShowUsed?: boolean;
-    mathRenderingEnabled?: boolean;
     figuresEnabled?: boolean;
     crashReportsEnabled?: boolean;
     connectionTracesEnabled?: boolean;
@@ -392,8 +390,6 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     preferences.figuresEnabled = parsed.figuresEnabled;
   if (typeof parsed.usageLimitsShowUsed === "boolean")
     preferences.usageLimitsShowUsed = parsed.usageLimitsShowUsed;
-  if (typeof parsed.mathRenderingEnabled === "boolean")
-    preferences.mathRenderingEnabled = parsed.mathRenderingEnabled;
   if (typeof parsed.crashReportsEnabled === "boolean") {
     preferences.crashReportsEnabled = parsed.crashReportsEnabled;
   }

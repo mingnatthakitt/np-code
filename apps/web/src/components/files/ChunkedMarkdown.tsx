@@ -10,7 +10,6 @@ import {
 } from "~/components/chat/markdownFragments";
 import { hastPlainTextDeep } from "~/components/chat/markdownHast.logic";
 import { Spinner } from "~/components/ui/spinner";
-import { useClientSettings } from "~/hooks/useSettings";
 import { type MarkdownExtensions, wordsHast } from "~/markdown/wordsHast";
 import {
   type MarkdownFileLinkMeta,
@@ -275,7 +274,6 @@ export function ChunkedMarkdown(props: {
   }
   const containerRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<LegendListRef | null>(null);
-  const math = useClientSettings((settings) => settings.mathRenderingEnabled);
   const positionKey = previewPositionKey(
     props.threadRef.environmentId,
     props.threadRef.threadId,
@@ -304,7 +302,7 @@ export function ChunkedMarkdown(props: {
     let text = findTextByPiece.get(piece);
     if (text !== undefined) return text;
     if (item.kind === "footnotes") {
-      text = renderedMarkdownText(item.section.text, math, linkBase, CHUNK_FOOTNOTES_ONLY);
+      text = renderedMarkdownText(item.section.text, true, linkBase, CHUNK_FOOTNOTES_ONLY);
     } else if (item.chunk.text.length > LARGE_MARKDOWN_CHUNK_MAX_CHARS) {
       text = item.chunk.text;
     } else {
@@ -316,7 +314,7 @@ export function ChunkedMarkdown(props: {
       );
       text = renderedMarkdownText(
         maskMarkdownFrontmatter(prepared.text),
-        math,
+        true,
         linkBase,
         chunkExtensions(prepared.footnotesMode),
       );
@@ -336,7 +334,7 @@ export function ChunkedMarkdown(props: {
     );
     fragments = collectFragments(
       wordsHast(maskMarkdownFrontmatter(text), {
-        math,
+        math: true,
         breaks: false,
         escapeHtml: false,
         insights: false,

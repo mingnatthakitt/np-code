@@ -448,12 +448,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
-    id: "math-rendering",
-    title: msg("Render math"),
-    to: "/settings/appearance",
-    searchTerms: [msg("latex tex katex equations formulas markdown")],
-  },
-  {
     id: "panel-animations",
     title: msg("Panel animations"),
     to: "/settings/appearance",
