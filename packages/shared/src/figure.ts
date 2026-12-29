@@ -9,8 +9,9 @@ const REPLY_MAX_LENGTH = 2000;
 const PHOTO_LOOKUP_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/";
 
 // The class names here are the ones the model is told to use in `figureGuide.ts` on the server.
+// The 1px side gutter keeps the card's border off the frame's edge, where the app can clip it.
 const FIGURE_CSS = `
-html{padding:2px 0;--surface:color-mix(in srgb,var(--foreground) 4%,var(--background));--fill:color-mix(in srgb,var(--foreground) 9%,var(--background));--line:color-mix(in srgb,var(--foreground) 22%,var(--background));--ink:color-mix(in srgb,var(--foreground) 50%,var(--background))}
+html{padding:2px 1px;--surface:color-mix(in srgb,var(--foreground) 4%,var(--background));--fill:color-mix(in srgb,var(--foreground) 9%,var(--background));--line:color-mix(in srgb,var(--foreground) 22%,var(--background));--ink:color-mix(in srgb,var(--foreground) 50%,var(--background))}
 *{box-sizing:border-box}h1,h2,h3,h4,p{margin:0;font-size:inherit}
 .card{display:grid;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .title{font:500 11px/1.4 var(--font-mono,monospace);letter-spacing:.04em;color:var(--muted-foreground)}
