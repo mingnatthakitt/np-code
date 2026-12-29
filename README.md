@@ -39,6 +39,10 @@ SmartUI is inspired by OpenAI's intelligent UI in ChatGPT and by [OpenUI](https:
 
 SmartUI works in the web, desktop, and iOS apps. The Android app has the same code but has not been tried.
 
+<img src="./.github/readme/kmeans-knn.webp" alt="Two apps explaining k-means vs. KNN side by side: on the left a popular AI chat app draws one clustering picture, on the right SmartUI draws the steps of both algorithms" />
+
+<sub>A popular AI chat app (left) and np-code with SmartUI (right), on k-means clustering vs. KNN classification.</sub>
+
 ### Custom Orchestration: the right model for each job
 
 Choose an orchestrator model, give each kind of work its own model, and define review commands where several models check the same work. Each entry takes up to three fallbacks, used when a model is unavailable, at its usage limit, or keeps failing. Read about [Custom Orchestration](./docs/user/subagents.md#custom-orchestration).
